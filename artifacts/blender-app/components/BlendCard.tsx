@@ -183,6 +183,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   categoryBadge: {
     flexDirection: "row",
     alignItems: "center",
