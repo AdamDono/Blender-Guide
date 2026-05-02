@@ -18,7 +18,7 @@ const colors = {
     muted: "#EFF5F2",
     mutedForeground: "#6B8C7A",
 
-    accent: "#FF6B35",
+    accent: "#2DB87A",
     accentForeground: "#FFFFFF",
 
     destructive: "#EF4444",
