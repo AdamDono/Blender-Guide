@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  BlendSuggestRequest,
+  BlendSuggestResponse,
+  HealthStatus,
+  PopularBlendsResponse,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +100,169 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Given a list of ingredients, returns AI-powered blend suggestions
+ * @summary Suggest blend combinations
+ */
+export const getSuggestBlendsUrl = () => {
+  return `/api/blends/suggest`;
+};
+
+export const suggestBlends = async (
+  blendSuggestRequest: BlendSuggestRequest,
+  options?: RequestInit,
+): Promise<BlendSuggestResponse> => {
+  return customFetch<BlendSuggestResponse>(getSuggestBlendsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(blendSuggestRequest),
+  });
+};
+
+export const getSuggestBlendsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof suggestBlends>>,
+    TError,
+    { data: BodyType<BlendSuggestRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof suggestBlends>>,
+  TError,
+  { data: BodyType<BlendSuggestRequest> },
+  TContext
+> => {
+  const mutationKey = ["suggestBlends"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof suggestBlends>>,
+    { data: BodyType<BlendSuggestRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return suggestBlends(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SuggestBlendsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof suggestBlends>>
+>;
+export type SuggestBlendsMutationBody = BodyType<BlendSuggestRequest>;
+export type SuggestBlendsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Suggest blend combinations
+ */
+export const useSuggestBlends = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof suggestBlends>>,
+    TError,
+    { data: BodyType<BlendSuggestRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof suggestBlends>>,
+  TError,
+  { data: BodyType<BlendSuggestRequest> },
+  TContext
+> => {
+  return useMutation(getSuggestBlendsMutationOptions(options));
+};
+
+/**
+ * Returns a curated list of popular blend recipes
+ * @summary Get popular blend recipes
+ */
+export const getGetPopularBlendsUrl = () => {
+  return `/api/blends/popular`;
+};
+
+export const getPopularBlends = async (
+  options?: RequestInit,
+): Promise<PopularBlendsResponse> => {
+  return customFetch<PopularBlendsResponse>(getGetPopularBlendsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPopularBlendsQueryKey = () => {
+  return [`/api/blends/popular`] as const;
+};
+
+export const getGetPopularBlendsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPopularBlends>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPopularBlends>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPopularBlendsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPopularBlends>>
+  > = ({ signal }) => getPopularBlends({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPopularBlends>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPopularBlendsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPopularBlends>>
+>;
+export type GetPopularBlendsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get popular blend recipes
+ */
+
+export function useGetPopularBlends<
+  TData = Awaited<ReturnType<typeof getPopularBlends>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getPopularBlends>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPopularBlendsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

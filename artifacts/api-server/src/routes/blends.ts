@@ -1,0 +1,194 @@
+import { Router } from "express";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import { suggestBlendsBodySchema } from "@workspace/api-zod";
+
+const router = Router();
+
+const POPULAR_BLENDS = [
+  {
+    id: "green-power",
+    name: "Green Power Surge",
+    description: "A vibrant green blend packed with leafy greens and tropical fruit for sustained energy.",
+    ingredients: [
+      { name: "Spinach", amount: "2", unit: "cups" },
+      { name: "Banana", amount: "1", unit: "piece" },
+      { name: "Mango", amount: "1/2", unit: "cup" },
+      { name: "Coconut Water", amount: "1", unit: "cup" },
+      { name: "Chia Seeds", amount: "1", unit: "tbsp" },
+    ],
+    instructions: "Add coconut water first, then spinach, followed by frozen mango and banana. Blend on high for 60 seconds until completely smooth.",
+    benefits: ["Boosts energy", "Rich in iron", "Hydrating", "Packed with antioxidants"],
+    calories: 220,
+    blendTime: "60 seconds",
+    speed: "High",
+    category: "Smoothie",
+    color: "#4CAF50",
+  },
+  {
+    id: "berry-blast",
+    name: "Triple Berry Blast",
+    description: "Antioxidant-rich berry blend with a creamy Greek yogurt base.",
+    ingredients: [
+      { name: "Mixed Berries", amount: "1", unit: "cup" },
+      { name: "Greek Yogurt", amount: "1/2", unit: "cup" },
+      { name: "Almond Milk", amount: "3/4", unit: "cup" },
+      { name: "Honey", amount: "1", unit: "tbsp" },
+      { name: "Flaxseed", amount: "1", unit: "tbsp" },
+    ],
+    instructions: "Combine almond milk and yogurt first, add frozen berries, honey and flaxseed. Blend on high for 45 seconds.",
+    benefits: ["High in antioxidants", "Probiotic-rich", "Heart healthy", "Anti-inflammatory"],
+    calories: 185,
+    blendTime: "45 seconds",
+    speed: "High",
+    category: "Smoothie",
+    color: "#9C27B0",
+  },
+  {
+    id: "tropical-paradise",
+    name: "Tropical Paradise",
+    description: "Escape to the tropics with this sweet mango-pineapple combo.",
+    ingredients: [
+      { name: "Mango", amount: "1", unit: "cup" },
+      { name: "Pineapple", amount: "1/2", unit: "cup" },
+      { name: "Banana", amount: "1", unit: "piece" },
+      { name: "Coconut Milk", amount: "1/2", unit: "cup" },
+      { name: "Lime Juice", amount: "1", unit: "tbsp" },
+    ],
+    instructions: "Add coconut milk to blender, add all frozen fruits and lime juice. Blend on high for 50 seconds until silky smooth.",
+    benefits: ["Immune boosting", "Digestive health", "Vitamin C rich", "Natural energy"],
+    calories: 270,
+    blendTime: "50 seconds",
+    speed: "High",
+    category: "Smoothie",
+    color: "#FF9800",
+  },
+  {
+    id: "protein-punch",
+    name: "Protein Powerhouse",
+    description: "Post-workout blend with high protein content to help muscle recovery.",
+    ingredients: [
+      { name: "Banana", amount: "1", unit: "piece" },
+      { name: "Peanut Butter", amount: "2", unit: "tbsp" },
+      { name: "Chocolate Protein Powder", amount: "1", unit: "scoop" },
+      { name: "Almond Milk", amount: "1", unit: "cup" },
+      { name: "Oats", amount: "1/4", unit: "cup" },
+    ],
+    instructions: "Add almond milk, oats, and protein powder first. Add banana and peanut butter. Blend on medium-high for 60 seconds.",
+    benefits: ["Muscle recovery", "High protein", "Sustained energy", "Rich in healthy fats"],
+    calories: 380,
+    blendTime: "60 seconds",
+    speed: "Medium-High",
+    category: "Smoothie",
+    color: "#795548",
+  },
+  {
+    id: "golden-glow",
+    name: "Golden Glow",
+    description: "Anti-inflammatory turmeric and ginger blend for inner radiance.",
+    ingredients: [
+      { name: "Turmeric", amount: "1", unit: "tsp" },
+      { name: "Ginger", amount: "1/2", unit: "inch" },
+      { name: "Carrot", amount: "2", unit: "pieces" },
+      { name: "Orange", amount: "2", unit: "pieces" },
+      { name: "Black Pepper", amount: "1", unit: "pinch" },
+    ],
+    instructions: "Juice oranges, add carrots, turmeric, ginger and black pepper. Blend on high for 90 seconds. Strain if desired.",
+    benefits: ["Anti-inflammatory", "Skin health", "Immune support", "Detoxifying"],
+    calories: 140,
+    blendTime: "90 seconds",
+    speed: "High",
+    category: "Juice",
+    color: "#FFB300",
+  },
+  {
+    id: "detox-cleanse",
+    name: "Detox Cleanse",
+    description: "Refreshing cucumber-mint blend that cleanses and hydrates.",
+    ingredients: [
+      { name: "Cucumber", amount: "1", unit: "piece" },
+      { name: "Fresh Mint", amount: "10", unit: "leaves" },
+      { name: "Lemon", amount: "1", unit: "piece" },
+      { name: "Apple", amount: "1", unit: "piece" },
+      { name: "Celery", amount: "2", unit: "stalks" },
+    ],
+    instructions: "Add all ingredients with 1/2 cup water. Blend on high for 60 seconds. Strain through fine mesh for clearest result.",
+    benefits: ["Detoxifying", "Hydrating", "Digestive health", "Low calorie"],
+    calories: 95,
+    blendTime: "60 seconds",
+    speed: "High",
+    category: "Juice",
+    color: "#81C784",
+  },
+];
+
+router.get("/blends/popular", (_req, res) => {
+  res.json({ blends: POPULAR_BLENDS });
+});
+
+router.post("/blends/suggest", async (req, res) => {
+  const parsed = suggestBlendsBodySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid request body" });
+    return;
+  }
+
+  const { ingredients, goal } = parsed.data;
+
+  const systemPrompt = `You are BlendSmart, an expert nutritionist and blending specialist. 
+When given a list of ingredients, you suggest the BEST possible blender combinations.
+Always respond with valid JSON matching the exact schema provided.
+Be creative but practical — suggest combinations that taste good AND are nutritious.
+Include specific blending instructions, speed, and time recommendations.`;
+
+  const userPrompt = `Given these ingredients: ${ingredients.join(", ")}
+${goal ? `Health goal: ${goal}` : ""}
+
+Suggest 3 creative and delicious blend combinations using some or all of these ingredients.
+You may suggest adding 1-2 common pantry staples (like almond milk, honey, ice) if they improve the blend.
+
+Respond with ONLY valid JSON in this exact format:
+{
+  "blends": [
+    {
+      "id": "unique-kebab-id",
+      "name": "Creative Name",
+      "description": "Brief, appetizing description (1-2 sentences)",
+      "ingredients": [
+        { "name": "Ingredient", "amount": "1", "unit": "cup" }
+      ],
+      "instructions": "Step-by-step blending instructions",
+      "benefits": ["benefit 1", "benefit 2", "benefit 3"],
+      "calories": 200,
+      "blendTime": "60 seconds",
+      "speed": "High",
+      "category": "Smoothie",
+      "color": "#4CAF50"
+    }
+  ]
+}
+
+Categories: Smoothie, Juice, Soup, Sauce, Nut Butter
+Colors should be hex colors that match the blend's appearance.`;
+
+  const response = await openai.chat.completions.create({
+    model: "gpt-5-mini",
+    max_completion_tokens: 2000,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
+    ],
+  });
+
+  const content = response.choices[0]?.message?.content ?? "{}";
+
+  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    res.status(500).json({ error: "Failed to generate suggestions" });
+    return;
+  }
+
+  const parsed2 = JSON.parse(jsonMatch[0]);
+  res.json(parsed2);
+});
+
+export default router;

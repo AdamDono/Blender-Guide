@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "9-Fuj8g9phKYAlTPmxMxb"
+uri = "file://artifacts/blender-app/assets/images/icon.png"
+type = "image"
+title = "blender app icon"
+
+[[generated]]
+id = "vCzYTkrbTanvfDVbkhGAw"
+uri = "file://artifacts/blender-app/assets/images/fruits-hero.png"
+type = "image"
+title = "fruits hero image"
+
+[[generated]]
+id = "qdVMc0N6PR_f_wnRVXHGR"
+uri = "file://artifacts/blender-app/assets/images/smoothies-hero.png"
+type = "image"
+title = "smoothies hero image"

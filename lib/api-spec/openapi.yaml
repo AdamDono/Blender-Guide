@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: blends
+    description: Blend suggestion operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /blends/suggest:
+    post:
+      operationId: suggestBlends
+      tags: [blends]
+      summary: Suggest blend combinations
+      description: Given a list of ingredients, returns AI-powered blend suggestions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlendSuggestRequest"
+      responses:
+        "200":
+          description: Blend suggestions returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlendSuggestResponse"
+
+  /blends/popular:
+    get:
+      operationId: getPopularBlends
+      tags: [blends]
+      summary: Get popular blend recipes
+      description: Returns a curated list of popular blend recipes
+      responses:
+        "200":
+          description: Popular blends returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PopularBlendsResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +71,96 @@ components:
       required:
         - status
 
+    BlendSuggestRequest:
+      type: object
+      properties:
+        ingredients:
+          type: array
+          items:
+            type: string
+          description: List of ingredients the user has
+        goal:
+          type: string
+          description: Optional health goal (e.g. energy boost, weight loss, immunity)
+      required:
+        - ingredients
+
+    BlendRecipe:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlendIngredient"
+        instructions:
+          type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        calories:
+          type: number
+        blendTime:
+          type: string
+          description: Recommended blend time (e.g. "60 seconds")
+        speed:
+          type: string
+          description: Recommended blender speed (e.g. "High", "Medium", "Low")
+        category:
+          type: string
+          description: Category (e.g. Smoothie, Juice, Soup, Sauce)
+        color:
+          type: string
+          description: Hex color representing the blend
+      required:
+        - id
+        - name
+        - description
+        - ingredients
+        - instructions
+        - benefits
+        - calories
+        - blendTime
+        - speed
+        - category
+        - color
+
+    BlendIngredient:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: string
+        unit:
+          type: string
+      required:
+        - name
+        - amount
+        - unit
+
+    BlendSuggestResponse:
+      type: object
+      properties:
+        blends:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlendRecipe"
+      required:
+        - blends
+
+    PopularBlendsResponse:
+      type: object
+      properties:
+        blends:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlendRecipe"
+      required:
+        - blends

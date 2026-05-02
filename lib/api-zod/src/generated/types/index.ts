@@ -6,4 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./blendIngredient";
+export * from "./blendRecipe";
+export * from "./blendSuggestRequest";
+export * from "./blendSuggestResponse";
 export * from "./healthStatus";
+export * from "./popularBlendsResponse";

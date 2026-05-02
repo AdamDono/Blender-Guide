@@ -14,3 +14,87 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Given a list of ingredients, returns AI-powered blend suggestions
+ * @summary Suggest blend combinations
+ */
+export const SuggestBlendsBody = zod.object({
+  ingredients: zod
+    .array(zod.string())
+    .describe("List of ingredients the user has"),
+  goal: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional health goal (e.g. energy boost, weight loss, immunity)",
+    ),
+});
+
+export const SuggestBlendsResponse = zod.object({
+  blends: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      description: zod.string(),
+      ingredients: zod.array(
+        zod.object({
+          name: zod.string(),
+          amount: zod.string(),
+          unit: zod.string(),
+        }),
+      ),
+      instructions: zod.string(),
+      benefits: zod.array(zod.string()),
+      calories: zod.number(),
+      blendTime: zod
+        .string()
+        .describe('Recommended blend time (e.g. \"60 seconds\")'),
+      speed: zod
+        .string()
+        .describe(
+          'Recommended blender speed (e.g. \"High\", \"Medium\", \"Low\")',
+        ),
+      category: zod
+        .string()
+        .describe("Category (e.g. Smoothie, Juice, Soup, Sauce)"),
+      color: zod.string().describe("Hex color representing the blend"),
+    }),
+  ),
+});
+
+/**
+ * Returns a curated list of popular blend recipes
+ * @summary Get popular blend recipes
+ */
+export const GetPopularBlendsResponse = zod.object({
+  blends: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      description: zod.string(),
+      ingredients: zod.array(
+        zod.object({
+          name: zod.string(),
+          amount: zod.string(),
+          unit: zod.string(),
+        }),
+      ),
+      instructions: zod.string(),
+      benefits: zod.array(zod.string()),
+      calories: zod.number(),
+      blendTime: zod
+        .string()
+        .describe('Recommended blend time (e.g. \"60 seconds\")'),
+      speed: zod
+        .string()
+        .describe(
+          'Recommended blender speed (e.g. \"High\", \"Medium\", \"Low\")',
+        ),
+      category: zod
+        .string()
+        .describe("Category (e.g. Smoothie, Juice, Soup, Sauce)"),
+      color: zod.string().describe("Hex color representing the blend"),
+    }),
+  ),
+});

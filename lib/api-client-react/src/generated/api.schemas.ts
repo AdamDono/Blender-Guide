@@ -8,3 +8,42 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface BlendSuggestRequest {
+  /** List of ingredients the user has */
+  ingredients: string[];
+  /** Optional health goal (e.g. energy boost, weight loss, immunity) */
+  goal?: string;
+}
+
+export interface BlendIngredient {
+  name: string;
+  amount: string;
+  unit: string;
+}
+
+export interface BlendRecipe {
+  id: string;
+  name: string;
+  description: string;
+  ingredients: BlendIngredient[];
+  instructions: string;
+  benefits: string[];
+  calories: number;
+  /** Recommended blend time (e.g. "60 seconds") */
+  blendTime: string;
+  /** Recommended blender speed (e.g. "High", "Medium", "Low") */
+  speed: string;
+  /** Category (e.g. Smoothie, Juice, Soup, Sauce) */
+  category: string;
+  /** Hex color representing the blend */
+  color: string;
+}
+
+export interface BlendSuggestResponse {
+  blends: BlendRecipe[];
+}
+
+export interface PopularBlendsResponse {
+  blends: BlendRecipe[];
+}
