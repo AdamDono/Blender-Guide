@@ -22,7 +22,7 @@ import { BlendCard } from "@/components/BlendCard";
 import { IngredientTag } from "@/components/IngredientTag";
 import { useColors } from "@/hooks/useColors";
 
-const GOAL_OPTIONS = ["Energy Boost", "Weight Loss", "Immunity", "Muscle Recovery", "Detox", "Relaxation"];
+const GOAL_OPTIONS = ["Energy Boost", "Weight Loss", "Weight Gain", "Immunity", "Muscle Recovery", "Detox", "Relaxation"];
 
 export default function BlendScreen() {
   const colors = useColors();
