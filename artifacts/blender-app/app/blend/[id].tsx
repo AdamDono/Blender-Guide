@@ -72,7 +72,34 @@ export default function BlendDetailScreen() {
           colors={["transparent", blend.color + "EE"]}
           style={styles.heroGradient}
         />
-        {/* Nav buttons */}
+        {/* Info overlay at bottom of hero */}
+        <View style={styles.heroOverlay}>
+          <View style={[styles.categoryBadge, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+            <Text style={styles.categoryText}>{blend.category}</Text>
+          </View>
+          <Text style={styles.blendName}>{blend.name}</Text>
+          <Text style={styles.blendDescription}>{blend.description}</Text>
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Feather name="zap" size={14} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.statValue}>{blend.calories}</Text>
+              <Text style={styles.statLabel}>cal</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Feather name="clock" size={14} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.statValue}>{blend.blendTime}</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Feather name="activity" size={14} color="rgba(255,255,255,0.8)" />
+              <Text style={styles.statValue}>{blend.speed}</Text>
+              <Text style={styles.statLabel}>speed</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Nav buttons — rendered last so they sit above all other hero elements */}
         <View style={[styles.headerNav, { top: topPad + 12 }]}>
           <Pressable
             onPress={() => {
@@ -99,33 +126,6 @@ export default function BlendDetailScreen() {
               color={saved ? "#FFD700" : "#fff"}
             />
           </Pressable>
-        </View>
-
-        {/* Info overlay at bottom of hero */}
-        <View style={styles.heroOverlay}>
-          <View style={[styles.categoryBadge, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
-            <Text style={styles.categoryText}>{blend.category}</Text>
-          </View>
-          <Text style={styles.blendName}>{blend.name}</Text>
-          <Text style={styles.blendDescription}>{blend.description}</Text>
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Feather name="zap" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.calories}</Text>
-              <Text style={styles.statLabel}>cal</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Feather name="clock" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.blendTime}</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Feather name="activity" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.speed}</Text>
-              <Text style={styles.statLabel}>speed</Text>
-            </View>
-          </View>
         </View>
       </View>
 
