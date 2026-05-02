@@ -32,15 +32,7 @@ export default function BlendScreen() {
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
   const [triggerSuggest, setTriggerSuggest] = useState(false);
 
-  const { data, isFetching, isError, refetch } = useSuggestBlends(
-    { ingredients, goal: selectedGoal ?? undefined },
-    {
-      query: {
-        enabled: false,
-        retry: 1,
-      },
-    }
-  );
+  const { data, isPending: isFetching, isError, mutate } = useSuggestBlends();
 
   const addIngredient = (text: string) => {
     const trimmed = text.trim();
@@ -59,7 +51,7 @@ export default function BlendScreen() {
     if (ingredients.length === 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTriggerSuggest(true);
-    refetch();
+    mutate({ data: { ingredients, goal: selectedGoal ?? undefined } });
   };
 
   const handleKeyPress = (e: { nativeEvent: { key: string } }) => {
