@@ -1,10 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSuggestBlends } from "@workspace/api-client-react";
+import type { BlendRecipe } from "@workspace/api-client-react";
 
 import { BlendCard } from "@/components/BlendCard";
 import { IngredientTag } from "@/components/IngredientTag";
@@ -31,8 +31,48 @@ export default function BlendScreen() {
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
   const [triggerSuggest, setTriggerSuggest] = useState(false);
+  const [blendImages, setBlendImages] = useState<Record<string, string>>({});
+  const pollTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const { data, isPending: isFetching, isError, mutate } = useSuggestBlends();
+
+  useEffect(() => {
+    return () => {
+      pollTimers.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!data?.blends?.length) return;
+
+    pollTimers.current.forEach(clearTimeout);
+    pollTimers.current = [];
+    setBlendImages({});
+
+    const domain = process.env.EXPO_PUBLIC_DOMAIN;
+    if (!domain) return;
+
+    data.blends.forEach((blend) => {
+      const poll = async () => {
+        try {
+          const response = await fetch(
+            `https://${domain}/api/blends/generated-image/${blend.id}`
+          );
+          const result = await response.json() as { ready: boolean; url?: string };
+          if (result.ready && result.url) {
+            setBlendImages((prev) => ({ ...prev, [blend.id]: result.url! }));
+          } else {
+            const timer = setTimeout(poll, 2500);
+            pollTimers.current.push(timer);
+          }
+        } catch {
+          const timer = setTimeout(poll, 3000);
+          pollTimers.current.push(timer);
+        }
+      };
+      poll();
+    });
+  }, [data]);
 
   const addIngredient = (text: string) => {
     const trimmed = text.trim();
@@ -59,6 +99,11 @@ export default function BlendScreen() {
       addIngredient(inputText);
     }
   };
+
+  const blendsWithImages: BlendRecipe[] = (data?.blends ?? []).map((blend) => ({
+    ...blend,
+    imageUrl: blendImages[blend.id] ?? blend.imageUrl,
+  }));
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : 0;
@@ -195,12 +240,22 @@ export default function BlendScreen() {
           </View>
         )}
 
-        {data?.blends && data.blends.length > 0 && (
+        {blendsWithImages.length > 0 && (
           <View>
-            <Text style={[styles.resultsLabel, { color: colors.foreground }]}>
-              {data.blends.length} Blends For You
-            </Text>
-            {data.blends.map((blend) => (
+            <View style={styles.resultsHeader}>
+              <Text style={[styles.resultsLabel, { color: colors.foreground }]}>
+                {blendsWithImages.length} Blends For You
+              </Text>
+              {blendsWithImages.some((b) => !b.imageUrl) && (
+                <View style={styles.imagingBadge}>
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text style={[styles.imagingText, { color: colors.mutedForeground }]}>
+                    Generating images…
+                  </Text>
+                </View>
+              )}
+            </View>
+            {blendsWithImages.map((blend) => (
               <BlendCard key={blend.id} blend={blend} />
             ))}
           </View>
@@ -334,12 +389,26 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     flex: 1,
   },
+  resultsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+    marginTop: 4,
+  },
   resultsLabel: {
     fontSize: 18,
     fontWeight: "700",
     fontFamily: "Inter_700Bold",
-    marginBottom: 12,
-    marginTop: 4,
+  },
+  imagingBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  imagingText: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
   },
   emptyBox: {
     alignItems: "center",

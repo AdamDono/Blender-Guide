@@ -1,9 +1,41 @@
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { Router } from "express";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import { openai, generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { SuggestBlendsBody } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const GENERATED_DIR = path.join(__dirname, "../../public/blends/generated");
+fs.mkdirSync(GENERATED_DIR, { recursive: true });
+
 const router = Router();
+
+const pendingImages = new Set<string>();
+
+async function generateBlendImage(
+  blendId: string,
+  blendName: string,
+  ingredients: string[]
+): Promise<void> {
+  if (pendingImages.has(blendId)) return;
+  const outputPath = path.join(GENERATED_DIR, `${blendId}.png`);
+  if (fs.existsSync(outputPath)) return;
+
+  pendingImages.add(blendId);
+  try {
+    const topIngredients = ingredients.slice(0, 4).join(", ");
+    const prompt = `A vibrant appetizing smoothie called "${blendName}" featuring ${topIngredients}, professional food photography, beautiful presentation in a clear glass, colorful fresh ingredients visible around the glass, soft natural lighting, white background, no text, no labels`;
+    const buffer = await generateImageBuffer(prompt, "1024x1024");
+    fs.writeFileSync(outputPath, buffer);
+    logger.info({ blendId }, "Blend image generated");
+  } catch (err) {
+    logger.error({ err, blendId }, "Failed to generate blend image");
+  } finally {
+    pendingImages.delete(blendId);
+  }
+}
 
 const POPULAR_BLENDS = [
   {
@@ -132,6 +164,20 @@ router.get("/blends/popular", (_req, res) => {
   res.json({ blends: POPULAR_BLENDS });
 });
 
+router.get("/blends/generated-image/:id", (req, res) => {
+  const { id } = req.params;
+  if (!/^[a-z0-9-]+$/.test(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+  const filePath = path.join(GENERATED_DIR, `${id}.png`);
+  if (fs.existsSync(filePath)) {
+    res.json({ ready: true, url: `/api/public/blends/generated/${id}.png` });
+  } else {
+    res.json({ ready: false });
+  }
+});
+
 router.post("/blends/suggest", async (req, res) => {
   const parsed = SuggestBlendsBody.safeParse(req.body);
   if (!parsed.success) {
@@ -199,9 +245,22 @@ Colors should be hex colors that match the blend's appearance.`;
 
     const result = JSON.parse(jsonMatch[0]);
     res.json(result);
+
+    if (Array.isArray(result.blends)) {
+      for (const blend of result.blends) {
+        const ingredientNames = (blend.ingredients as Array<{ name: string }>).map(
+          (i) => i.name
+        );
+        generateBlendImage(
+          blend.id as string,
+          blend.name as string,
+          ingredientNames
+        ).catch(() => {});
+      }
+    }
   } catch (err) {
     logger.error({ err }, "OpenAI call failed");
-    res.status(500).json({ error: "AI service error" });
+    res.status(500).json({ error: "Failed to get suggestions" });
   }
 });
 
