@@ -36,7 +36,7 @@ export default function BlendDetailScreen() {
       <View style={[styles.errorContainer, { backgroundColor: colors.background }]}>
         <Feather name="alert-circle" size={40} color={colors.mutedForeground} />
         <Text style={[styles.errorText, { color: colors.mutedForeground }]}>Blend not found</Text>
-        <Pressable onPress={() => router.back()}>
+        <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace("/(tabs)")}>
           <Text style={[styles.backLink, { color: colors.primary }]}>Go back</Text>
         </Pressable>
       </View>
@@ -75,7 +75,13 @@ export default function BlendDetailScreen() {
         {/* Nav buttons */}
         <View style={[styles.headerNav, { top: topPad + 12 }]}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace("/(tabs)");
+              }
+            }}
             style={[styles.navBtn, { backgroundColor: "rgba(0,0,0,0.35)" }]}
           >
             <Feather name="arrow-left" size={20} color="#fff" />
