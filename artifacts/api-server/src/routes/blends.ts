@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { SuggestBlendsBody } from "@workspace/api-zod";
+import { logger } from "../lib/logger";
 
 const router = Router();
 
@@ -170,25 +171,32 @@ Respond with ONLY valid JSON in this exact format:
 Categories: Smoothie, Juice, Soup, Sauce, Nut Butter
 Colors should be hex colors that match the blend's appearance.`;
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-5-mini",
-    max_completion_tokens: 2000,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-  });
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+    });
 
-  const content = response.choices[0]?.message?.content ?? "{}";
+    logger.info({ finish_reason: response.choices[0]?.finish_reason }, "OpenAI response received");
+    const content = response.choices[0]?.message?.content || "{}";
 
-  const jsonMatch = content.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    res.status(500).json({ error: "Failed to generate suggestions" });
-    return;
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      logger.error({ content }, "No JSON found in OpenAI response");
+      res.status(500).json({ error: "Failed to parse AI response" });
+      return;
+    }
+
+    const result = JSON.parse(jsonMatch[0]);
+    res.json(result);
+  } catch (err) {
+    logger.error({ err }, "OpenAI call failed");
+    res.status(500).json({ error: "AI service error" });
   }
-
-  const parsed2 = JSON.parse(jsonMatch[0]);
-  res.json(parsed2);
 });
 
 export default router;
