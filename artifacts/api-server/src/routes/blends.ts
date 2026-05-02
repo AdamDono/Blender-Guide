@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { suggestBlendsBodySchema } from "@workspace/api-zod";
+import { SuggestBlendsBody } from "@workspace/api-zod";
 
 const router = Router();
 
@@ -126,7 +126,7 @@ router.get("/blends/popular", (_req, res) => {
 });
 
 router.post("/blends/suggest", async (req, res) => {
-  const parsed = suggestBlendsBodySchema.safeParse(req.body);
+  const parsed = SuggestBlendsBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request body" });
     return;
