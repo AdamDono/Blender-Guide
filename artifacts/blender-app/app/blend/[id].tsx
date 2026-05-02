@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
@@ -57,14 +58,25 @@ export default function BlendDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient
-        colors={[blend.color, blend.color + "99"]}
-        style={[styles.header, { paddingTop: topPad + 8 }]}
-      >
-        <View style={styles.headerNav}>
+      {/* Hero image or gradient header */}
+      <View style={[styles.heroContainer, { paddingTop: topPad }]}>
+        {blend.imageUrl ? (
+          <Image
+            source={{ uri: `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}` }}
+            style={styles.heroImage}
+            contentFit="cover"
+            transition={300}
+          />
+        ) : null}
+        <LinearGradient
+          colors={["transparent", blend.color + "EE"]}
+          style={styles.heroGradient}
+        />
+        {/* Nav buttons */}
+        <View style={[styles.headerNav, { top: topPad + 12 }]}>
           <Pressable
             onPress={() => router.back()}
-            style={[styles.navBtn, { backgroundColor: "rgba(255,255,255,0.25)" }]}
+            style={[styles.navBtn, { backgroundColor: "rgba(0,0,0,0.35)" }]}
           >
             <Feather name="arrow-left" size={20} color="#fff" />
           </Pressable>
@@ -73,23 +85,23 @@ export default function BlendDetailScreen() {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               toggleSave(blend!);
             }}
-            style={[styles.navBtn, { backgroundColor: "rgba(255,255,255,0.25)" }]}
+            style={[styles.navBtn, { backgroundColor: "rgba(0,0,0,0.35)" }]}
           >
             <Feather
-              name={saved ? "bookmark" : "bookmark"}
+              name="bookmark"
               size={20}
               color={saved ? "#FFD700" : "#fff"}
             />
           </Pressable>
         </View>
 
-        <View style={styles.headerContent}>
-          <View style={[styles.categoryBadge, { backgroundColor: "rgba(255,255,255,0.3)" }]}>
+        {/* Info overlay at bottom of hero */}
+        <View style={styles.heroOverlay}>
+          <View style={[styles.categoryBadge, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
             <Text style={styles.categoryText}>{blend.category}</Text>
           </View>
           <Text style={styles.blendName}>{blend.name}</Text>
           <Text style={styles.blendDescription}>{blend.description}</Text>
-
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Feather name="zap" size={14} color="rgba(255,255,255,0.8)" />
@@ -109,7 +121,7 @@ export default function BlendDetailScreen() {
             </View>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       <ScrollView
         style={styles.scroll}
@@ -172,14 +184,40 @@ export default function BlendDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
+  heroContainer: {
+    height: 300,
+    position: "relative",
+    overflow: "hidden",
+  },
+  heroImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  heroGradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  heroOverlay: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
     paddingHorizontal: 20,
-    paddingBottom: 28,
+    paddingBottom: 20,
+    gap: 8,
   },
   headerNav: {
+    position: "absolute",
+    left: 20,
+    right: 20,
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 16,
   },
   navBtn: {
     width: 40,
@@ -187,9 +225,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-  },
-  headerContent: {
-    gap: 8,
   },
   categoryBadge: {
     alignSelf: "flex-start",

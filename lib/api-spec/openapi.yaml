@@ -118,6 +118,9 @@ components:
         color:
           type: string
           description: Hex color representing the blend
+        imageUrl:
+          type: string
+          description: Optional image URL for the blend
       required:
         - id
         - name

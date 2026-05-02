@@ -24,6 +24,7 @@ const POPULAR_BLENDS = [
     speed: "High",
     category: "Smoothie",
     color: "#4CAF50",
+    imageUrl: "/api/public/blends/green-power.png",
   },
   {
     id: "berry-blast",
@@ -43,6 +44,7 @@ const POPULAR_BLENDS = [
     speed: "High",
     category: "Smoothie",
     color: "#9C27B0",
+    imageUrl: "/api/public/blends/berry-blast.png",
   },
   {
     id: "tropical-paradise",
@@ -62,6 +64,7 @@ const POPULAR_BLENDS = [
     speed: "High",
     category: "Smoothie",
     color: "#FF9800",
+    imageUrl: "/api/public/blends/tropical-paradise.png",
   },
   {
     id: "protein-punch",
@@ -81,6 +84,7 @@ const POPULAR_BLENDS = [
     speed: "Medium-High",
     category: "Smoothie",
     color: "#795548",
+    imageUrl: "/api/public/blends/protein-punch.png",
   },
   {
     id: "golden-glow",
@@ -100,6 +104,7 @@ const POPULAR_BLENDS = [
     speed: "High",
     category: "Juice",
     color: "#FFB300",
+    imageUrl: "/api/public/blends/golden-glow.png",
   },
   {
     id: "detox-cleanse",
@@ -119,6 +124,7 @@ const POPULAR_BLENDS = [
     speed: "High",
     category: "Juice",
     color: "#81C784",
+    imageUrl: "/api/public/blends/detox-cleanse.png",
   },
 ];
 

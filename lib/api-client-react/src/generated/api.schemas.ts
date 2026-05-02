@@ -38,6 +38,8 @@ export interface BlendRecipe {
   category: string;
   /** Hex color representing the blend */
   color: string;
+  /** Optional image URL for the blend */
+  imageUrl?: string;
 }
 
 export interface BlendSuggestResponse {

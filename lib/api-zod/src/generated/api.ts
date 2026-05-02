@@ -59,6 +59,10 @@ export const SuggestBlendsResponse = zod.object({
         .string()
         .describe("Category (e.g. Smoothie, Juice, Soup, Sauce)"),
       color: zod.string().describe("Hex color representing the blend"),
+      imageUrl: zod
+        .string()
+        .optional()
+        .describe("Optional image URL for the blend"),
     }),
   ),
 });
@@ -95,6 +99,10 @@ export const GetPopularBlendsResponse = zod.object({
         .string()
         .describe("Category (e.g. Smoothie, Juice, Soup, Sauce)"),
       color: zod.string().describe("Hex color representing the blend"),
+      imageUrl: zod
+        .string()
+        .optional()
+        .describe("Optional image URL for the blend"),
     }),
   ),
 });

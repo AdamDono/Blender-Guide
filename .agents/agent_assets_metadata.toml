@@ -18,3 +18,39 @@ id = "qdVMc0N6PR_f_wnRVXHGR"
 uri = "file://artifacts/blender-app/assets/images/smoothies-hero.png"
 type = "image"
 title = "smoothies hero image"
+
+[[generated]]
+id = "PsZe3j1uTd8jWZ0Bsc_mQ"
+uri = "file://artifacts/api-server/public/blends/green-power.png"
+type = "image"
+title = "green power smoothie"
+
+[[generated]]
+id = "1BFEQSMnG1x6Kmc-Nmrh0"
+uri = "file://artifacts/api-server/public/blends/berry-blast.png"
+type = "image"
+title = "berry blast smoothie"
+
+[[generated]]
+id = "6A80jT8NM5sE7lflJdcPu"
+uri = "file://artifacts/api-server/public/blends/tropical-paradise.png"
+type = "image"
+title = "tropical paradise smoothie"
+
+[[generated]]
+id = "vZLvxFb_3r1LocK5AVb_J"
+uri = "file://artifacts/api-server/public/blends/protein-punch.png"
+type = "image"
+title = "protein punch smoothie"
+
+[[generated]]
+id = "JguW4WICIO1QZ5GOvpCTE"
+uri = "file://artifacts/api-server/public/blends/golden-glow.png"
+type = "image"
+title = "golden glow juice"
+
+[[generated]]
+id = "rHG_vYvIggp84Xzva0sHL"
+uri = "file://artifacts/api-server/public/blends/detox-cleanse.png"
+type = "image"
+title = "detox cleanse juice"

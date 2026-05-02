@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -37,7 +38,16 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     "Nut Butter": "circle",
   };
 
-  const icon = (categoryIcons[blend.category] ?? "droplet") as "droplet" | "zap" | "thermometer" | "layers" | "circle";
+  const icon = (categoryIcons[blend.category] ?? "droplet") as
+    | "droplet"
+    | "zap"
+    | "thermometer"
+    | "layers"
+    | "circle";
+
+  const imageUri = blend.imageUrl
+    ? `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}`
+    : null;
 
   return (
     <Pressable
@@ -50,10 +60,21 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
           opacity: pressed ? 0.94 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
-        compact && styles.cardCompact,
       ]}
     >
-      <View style={[styles.colorBand, { backgroundColor: blend.color, borderRadius: colors.radius }]} />
+      {/* Image or color band */}
+      {imageUri ? (
+        <Image
+          source={{ uri: imageUri }}
+          style={[styles.image, { borderRadius: colors.radius }]}
+          contentFit="cover"
+          transition={300}
+        />
+      ) : (
+        <View style={[styles.colorBlock, { backgroundColor: blend.color + "33", borderRadius: colors.radius }]}>
+          <Feather name={icon} size={28} color={blend.color} />
+        </View>
+      )}
 
       <View style={styles.content}>
         <View style={styles.header}>
@@ -63,9 +84,9 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
           </View>
           <Pressable onPress={handleSave} hitSlop={12}>
             <Feather
-              name={saved ? "bookmark" : "bookmark"}
+              name="bookmark"
               size={18}
-              color={saved ? colors.accent : colors.mutedForeground}
+              color={saved ? colors.primary : colors.mutedForeground}
             />
           </Pressable>
         </View>
@@ -112,17 +133,21 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  cardCompact: {
-    marginBottom: 8,
-  },
-  colorBand: {
-    width: 6,
+  image: {
+    width: 90,
+    height: 90,
     borderRadius: 0,
+  },
+  colorBlock: {
+    width: 90,
+    height: 90,
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
     flex: 1,
-    padding: 14,
-    gap: 6,
+    padding: 12,
+    gap: 5,
   },
   header: {
     flexDirection: "row",
@@ -142,27 +167,27 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   name: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "700",
     fontFamily: "Inter_700Bold",
   },
   description: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 12,
+    lineHeight: 17,
     fontFamily: "Inter_400Regular",
   },
   footer: {
     flexDirection: "row",
-    gap: 12,
+    gap: 10,
     marginTop: 2,
   },
   stat: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 3,
   },
   statText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
 });
