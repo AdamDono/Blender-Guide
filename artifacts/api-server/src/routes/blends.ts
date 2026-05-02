@@ -7,7 +7,7 @@ import { SuggestBlendsBody } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const GENERATED_DIR = path.join(__dirname, "../../public/blends/generated");
+const GENERATED_DIR = path.join(__dirname, "../public/blends/generated");
 fs.mkdirSync(GENERATED_DIR, { recursive: true });
 
 const router = Router();
