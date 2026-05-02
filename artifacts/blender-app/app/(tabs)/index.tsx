@@ -20,6 +20,8 @@ import type { BlendRecipe } from "@workspace/api-client-react";
 
 import { BlendCard } from "@/components/BlendCard";
 import { IngredientTag } from "@/components/IngredientTag";
+import { useBlendHistory } from "@/context/BlendHistoryContext";
+import { DIETARY_OPTIONS, usePreferences } from "@/context/PreferencesContext";
 import { useColors } from "@/hooks/useColors";
 
 const GOAL_OPTIONS = ["Energy Boost", "Weight Loss", "Weight Gain", "Immunity", "Muscle Recovery", "Detox", "Relaxation"];
@@ -30,10 +32,14 @@ export default function BlendScreen() {
   const [inputText, setInputText] = useState("");
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
+  const [showDietary, setShowDietary] = useState(false);
   const [triggerSuggest, setTriggerSuggest] = useState(false);
   const [blendImages, setBlendImages] = useState<Record<string, string>>({});
   const justHandledKeyRef = useRef(false);
   const pollTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const { dietaryFilters, toggleFilter, hasFilter } = usePreferences();
+  const { addSession } = useBlendHistory();
 
   const { data, isPending: isFetching, isError, mutate } = useSuggestBlends();
 
@@ -46,12 +52,13 @@ export default function BlendScreen() {
     pollTimers.current.forEach(clearTimeout);
     pollTimers.current = [];
     setBlendImages({});
+    addSession(data.blends, ingredients);
     const domain = process.env.EXPO_PUBLIC_DOMAIN;
     if (!domain) return;
 
     data.blends.forEach((blend) => {
       let attempts = 0;
-      const MAX_ATTEMPTS = 24; // ~60 seconds
+      const MAX_ATTEMPTS = 24;
       const poll = async () => {
         if (attempts >= MAX_ATTEMPTS) return;
         attempts++;
@@ -90,7 +97,13 @@ export default function BlendScreen() {
     if (ingredients.length === 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setTriggerSuggest(true);
-    mutate({ data: { ingredients, goal: selectedGoal ?? undefined } });
+    mutate({
+      data: {
+        ingredients,
+        goal: selectedGoal ?? undefined,
+        dietaryFilters: dietaryFilters.length > 0 ? dietaryFilters : undefined,
+      },
+    });
   };
 
   const handleKeyPress = (e: { nativeEvent: { key: string } }) => {
@@ -198,18 +211,67 @@ export default function BlendScreen() {
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.goalText,
-                      { color: active ? colors.primaryForeground : colors.foreground },
-                    ]}
-                  >
+                  <Text style={[styles.goalText, { color: active ? colors.primaryForeground : colors.foreground }]}>
                     {goal}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
+        </View>
+
+        {/* Dietary Filters */}
+        <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+          <Pressable
+            style={styles.dietaryHeader}
+            onPress={() => setShowDietary((v) => !v)}
+          >
+            <View style={styles.dietaryTitleRow}>
+              <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginBottom: 0 }]}>
+                DIETARY FILTERS
+              </Text>
+              {dietaryFilters.length > 0 && (
+                <View style={[styles.filterCount, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.filterCountText}>{dietaryFilters.length}</Text>
+                </View>
+              )}
+            </View>
+            <Feather
+              name={showDietary ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={colors.mutedForeground}
+            />
+          </Pressable>
+
+          {showDietary && (
+            <View style={[styles.goalsGrid, { marginTop: 12 }]}>
+              {DIETARY_OPTIONS.map((filter) => {
+                const active = hasFilter(filter);
+                return (
+                  <Pressable
+                    key={filter}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      toggleFilter(filter);
+                    }}
+                    style={[
+                      styles.goalChip,
+                      {
+                        borderRadius: 20,
+                        backgroundColor: active ? colors.primary : colors.secondary,
+                        borderWidth: 1.5,
+                        borderColor: active ? colors.primary : "transparent",
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.goalText, { color: active ? colors.primaryForeground : colors.foreground }]}>
+                      {filter}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
         </View>
 
         <Pressable
@@ -367,6 +429,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     fontFamily: "Inter_600SemiBold",
+  },
+  dietaryHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  dietaryTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  filterCount: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterCountText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   blendBtn: {
     overflow: "hidden",

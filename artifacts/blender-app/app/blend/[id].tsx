@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { BlendRecipe } from "@workspace/api-client-react";
 
+import { useRatings } from "@/context/RatingsContext";
 import { useSavedBlends } from "@/context/SavedBlendsContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -43,7 +44,9 @@ export default function BlendDetailScreen() {
     );
   }
 
+  const { getRating, setRating } = useRatings();
   const saved = isSaved(blend.id);
+  const rating = getRating(blend.id);
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -147,7 +150,7 @@ export default function BlendDetailScreen() {
                 },
               ]}
             >
-              <View style={[styles.ingredientDot, { backgroundColor: blend!.color }]} />
+              <View style={[styles.ingredientDot, { backgroundColor: colors.primary }]} />
               <Text style={[styles.ingredientName, { color: colors.foreground }]}>{ing.name}</Text>
               <Text style={[styles.ingredientAmount, { color: colors.mutedForeground }]}>
                 {ing.amount} {ing.unit}
@@ -181,6 +184,55 @@ export default function BlendDetailScreen() {
                 <Text style={[styles.benefitText, { color: colors.foreground }]}>{benefit}</Text>
               </View>
             ))}
+          </View>
+        </View>
+
+        {/* Rating */}
+        <View style={[styles.section, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Rate This Blend</Text>
+          <Text style={[styles.ratingSubtitle, { color: colors.mutedForeground }]}>
+            Have you tried it? Let us know how it went.
+          </Text>
+          <View style={styles.ratingRow}>
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                setRating(blend!.id, rating === "up" ? null : "up");
+              }}
+              style={[
+                styles.ratingBtn,
+                {
+                  backgroundColor: rating === "up" ? "#22C55E" : colors.secondary,
+                  borderRadius: colors.radius,
+                  flex: 1,
+                },
+              ]}
+            >
+              <Feather name="thumbs-up" size={22} color={rating === "up" ? "#fff" : colors.foreground} />
+              <Text style={[styles.ratingBtnText, { color: rating === "up" ? "#fff" : colors.foreground }]}>
+                Loved it
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                setRating(blend!.id, rating === "down" ? null : "down");
+              }}
+              style={[
+                styles.ratingBtn,
+                {
+                  backgroundColor: rating === "down" ? "#EF4444" : colors.secondary,
+                  borderRadius: colors.radius,
+                  flex: 1,
+                },
+              ]}
+            >
+              <Feather name="thumbs-down" size={22} color={rating === "down" ? "#fff" : colors.foreground} />
+              <Text style={[styles.ratingBtnText, { color: rating === "down" ? "#fff" : colors.foreground }]}>
+                Not for me
+              </Text>
+            </Pressable>
           </View>
         </View>
       </ScrollView>
@@ -362,6 +414,28 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     fontWeight: "500",
     flex: 1,
+  },
+  ratingSubtitle: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    marginBottom: 14,
+    marginTop: -6,
+  },
+  ratingRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  ratingBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+  },
+  ratingBtnText: {
+    fontSize: 14,
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   errorContainer: {
     flex: 1,

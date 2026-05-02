@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { BlendRecipe } from "@workspace/api-client-react";
 
+import { useRatings } from "@/context/RatingsContext";
 import { useSavedBlends } from "@/context/SavedBlendsContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -28,7 +29,9 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
   const colors = useColors();
   const router = useRouter();
   const { isSaved, toggleSave } = useSavedBlends();
+  const { getRating } = useRatings();
   const saved = isSaved(blend.id);
+  const rating = getRating(blend.id);
 
   const handleSave = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -90,13 +93,21 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
             <Feather name={icon} size={12} color={colors.primary} />
             <Text style={[styles.categoryText, { color: colors.primary }]}>{blend.category}</Text>
           </View>
-          <Pressable onPress={handleSave} hitSlop={12}>
-            <Feather
-              name="bookmark"
-              size={18}
-              color={saved ? colors.primary : colors.mutedForeground}
-            />
-          </Pressable>
+          <View style={styles.headerRight}>
+            {rating === "up" && (
+              <Feather name="thumbs-up" size={14} color="#22C55E" />
+            )}
+            {rating === "down" && (
+              <Feather name="thumbs-down" size={14} color="#EF4444" />
+            )}
+            <Pressable onPress={handleSave} hitSlop={12}>
+              <Feather
+                name="bookmark"
+                size={18}
+                color={saved ? colors.primary : colors.mutedForeground}
+              />
+            </Pressable>
+          </View>
         </View>
 
         <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>

@@ -205,7 +205,7 @@ router.post("/blends/suggest", async (req, res) => {
     return;
   }
 
-  const { ingredients, goal } = parsed.data;
+  const { ingredients, goal, dietaryFilters } = parsed.data;
 
   const systemPrompt = `You are BlendSmart, an expert nutritionist and blending specialist. 
 When given a list of ingredients, you suggest the BEST possible blender combinations.
@@ -213,14 +213,20 @@ Always respond with valid JSON matching the exact schema provided.
 Be creative but practical — suggest combinations that taste good AND are nutritious.
 Include specific blending instructions, speed, and time recommendations.`;
 
+  const dietaryLine = dietaryFilters && dietaryFilters.length > 0
+    ? `Dietary requirements (MUST follow strictly): ${dietaryFilters.join(", ")}`
+    : "";
+
   const userPrompt = `Given these ingredients: ${ingredients.join(", ")}
 ${goal ? `Health goal: ${goal}` : ""}
+${dietaryLine}
 
 Suggest 3 distinct and delicious blend combinations. Rules:
 - Every blend MUST use the majority of the provided ingredients as its core.
 - You may add at most ONE small optional staple (e.g. ice, honey, or a liquid base) only if it meaningfully improves the blend. Do NOT invent unrelated ingredients.
 - Each blend should taste noticeably different from the others (vary the ratios or technique, not the ingredient list entirely).
 - Calories, blend time, and speed must be realistic and accurate.
+${dietaryLine ? `- ALL suggestions MUST comply with: ${dietaryFilters!.join(", ")}. Reject any ingredient that violates these restrictions.` : ""}
 
 Respond with ONLY valid JSON in this exact format:
 {

@@ -82,6 +82,11 @@ components:
         goal:
           type: string
           description: Optional health goal (e.g. energy boost, weight loss, immunity)
+        dietaryFilters:
+          type: array
+          items:
+            type: string
+          description: Optional dietary restrictions (e.g. Vegan, Keto, Dairy-Free)
       required:
         - ingredients
 

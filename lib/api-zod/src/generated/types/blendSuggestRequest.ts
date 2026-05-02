@@ -11,4 +11,6 @@ export interface BlendSuggestRequest {
   ingredients: string[];
   /** Optional health goal (e.g. energy boost, weight loss, immunity) */
   goal?: string;
+  /** Optional dietary restrictions (e.g. Vegan, Keto, Dairy-Free) */
+  dietaryFilters?: string[];
 }

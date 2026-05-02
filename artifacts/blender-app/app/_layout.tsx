@@ -15,6 +15,9 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { BlendHistoryProvider } from "@/context/BlendHistoryContext";
+import { PreferencesProvider } from "@/context/PreferencesContext";
+import { RatingsProvider } from "@/context/RatingsContext";
 import { SavedBlendsProvider } from "@/context/SavedBlendsContext";
 
 setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
@@ -59,11 +62,17 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <SavedBlendsProvider>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
+            <BlendHistoryProvider>
+              <PreferencesProvider>
+                <RatingsProvider>
+                  <GestureHandlerRootView>
+                    <KeyboardProvider>
+                      <RootLayoutNav />
+                    </KeyboardProvider>
+                  </GestureHandlerRootView>
+                </RatingsProvider>
+              </PreferencesProvider>
+            </BlendHistoryProvider>
           </SavedBlendsProvider>
         </QueryClientProvider>
       </ErrorBoundary>

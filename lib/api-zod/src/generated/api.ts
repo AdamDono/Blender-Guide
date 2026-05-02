@@ -29,6 +29,10 @@ export const SuggestBlendsBody = zod.object({
     .describe(
       "Optional health goal (e.g. energy boost, weight loss, immunity)",
     ),
+  dietaryFilters: zod
+    .array(zod.string())
+    .optional()
+    .describe("Optional dietary restrictions (e.g. Vegan, Keto, Dairy-Free)"),
 });
 
 export const SuggestBlendsResponse = zod.object({
