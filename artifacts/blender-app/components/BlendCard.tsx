@@ -16,13 +16,13 @@ interface BlendCardProps {
   compact?: boolean;
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
+const CATEGORY_ICONS: Record<string, string> = {
+  Smoothie: "droplet",
+  Juice: "zap",
+  Soup: "thermometer",
+  Sauce: "layers",
+  "Nut Butter": "circle",
+};
 
 export function BlendCard({ blend, compact = false }: BlendCardProps) {
   const colors = useColors();
@@ -39,15 +39,7 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     router.push({ pathname: "/blend/[id]", params: { id: blend.id, data: JSON.stringify(blend) } });
   };
 
-  const categoryIcons: Record<string, string> = {
-    Smoothie: "droplet",
-    Juice: "zap",
-    Soup: "thermometer",
-    Sauce: "layers",
-    "Nut Butter": "circle",
-  };
-
-  const icon = (categoryIcons[blend.category] ?? "droplet") as
+  const icon = (CATEGORY_ICONS[blend.category] ?? "droplet") as
     | "droplet"
     | "zap"
     | "thermometer"
@@ -57,9 +49,6 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
   const imageUri = blend.imageUrl
     ? `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}`
     : null;
-
-  const gradientLight = hexToRgba(blend.color, 0.15);
-  const gradientDark = hexToRgba(blend.color, 0.55);
 
   return (
     <Pressable
@@ -83,13 +72,13 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
         />
       ) : (
         <LinearGradient
-          colors={[gradientLight, gradientDark]}
+          colors={["#1A8F5A", "#0D5C3A"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.placeholder, { borderRadius: colors.radius }]}
         >
-          <Feather name={icon} size={36} color={blend.color} style={styles.placeholderIcon} />
-          <Text style={[styles.placeholderLabel, { color: blend.color }]} numberOfLines={2}>
+          <Feather name={icon} size={36} color="rgba(255,255,255,0.9)" style={styles.placeholderIcon} />
+          <Text style={styles.placeholderLabel} numberOfLines={2}>
             {blend.name}
           </Text>
         </LinearGradient>
@@ -97,9 +86,9 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
 
       <View style={styles.content}>
         <View style={styles.header}>
-          <View style={[styles.categoryBadge, { backgroundColor: blend.color + "22", borderRadius: 8 }]}>
-            <Feather name={icon} size={12} color={blend.color} />
-            <Text style={[styles.categoryText, { color: blend.color }]}>{blend.category}</Text>
+          <View style={[styles.categoryBadge, { backgroundColor: colors.primary + "18", borderRadius: 8 }]}>
+            <Feather name={icon} size={12} color={colors.primary} />
+            <Text style={[styles.categoryText, { color: colors.primary }]}>{blend.category}</Text>
           </View>
           <Pressable onPress={handleSave} hitSlop={12}>
             <Feather
@@ -170,8 +159,8 @@ const styles = StyleSheet.create({
   placeholderLabel: {
     fontSize: 9,
     fontWeight: "700",
+    color: "rgba(255,255,255,0.85)",
     textAlign: "center",
-    opacity: 0.8,
   },
   content: {
     flex: 1,

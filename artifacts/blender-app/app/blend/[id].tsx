@@ -59,7 +59,7 @@ export default function BlendDetailScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Hero image or gradient header */}
-      <View style={[styles.heroContainer, { paddingTop: topPad, backgroundColor: blend.color + "55" }]}>
+      <View style={[styles.heroContainer, { paddingTop: topPad }]}>
         {blend.imageUrl ? (
           <Image
             source={{ uri: `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}` }}
@@ -69,7 +69,7 @@ export default function BlendDetailScreen() {
           />
         ) : null}
         <LinearGradient
-          colors={[blend.color + "88", blend.color + "FF"]}
+          colors={blend.imageUrl ? ["transparent", "rgba(0,0,0,0.72)"] : ["#1A8F5A", "#0D5C3A"]}
           style={styles.heroGradient}
         />
         {/* Info overlay at bottom of hero */}
@@ -194,6 +194,7 @@ const styles = StyleSheet.create({
     height: 300,
     position: "relative",
     overflow: "hidden",
+    backgroundColor: "#1A8F5A",
   },
   heroImage: {
     position: "absolute",
