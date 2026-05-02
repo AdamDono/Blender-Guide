@@ -12,6 +12,38 @@ fs.mkdirSync(GENERATED_DIR, { recursive: true });
 
 const router = Router();
 
+const pendingImages = new Set<string>();
+
+async function generateBlendImage(
+  blendId: string,
+  blendName: string,
+  ingredients: string[]
+): Promise<void> {
+  if (pendingImages.has(blendId)) return;
+  const outputPath = path.join(GENERATED_DIR, `${blendId}.png`);
+  if (fs.existsSync(outputPath)) return;
+
+  pendingImages.add(blendId);
+  try {
+    const topIngredients = ingredients.slice(0, 4).join(", ");
+    const prompt = `Professional food photography of a delicious smoothie called "${blendName}" made with ${topIngredients}. Beautiful glass on a clean white surface, vibrant colors, soft natural lighting, fresh ingredients artfully arranged around the glass. High quality, appetizing, editorial style.`;
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash-preview-image-generation",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { responseModalities: ["IMAGE"] },
+    });
+    const parts = response.candidates?.[0]?.content?.parts ?? [];
+    const imagePart = parts.find((p: { inlineData?: { data?: string } }) => p.inlineData?.data);
+    if (!imagePart?.inlineData?.data) throw new Error("No image data in Gemini response");
+    const buffer = Buffer.from(imagePart.inlineData.data, "base64");
+    fs.writeFileSync(outputPath, buffer);
+    logger.info({ blendId }, "Blend image generated via Gemini");
+  } catch (err) {
+    logger.error({ err, blendId }, "Failed to generate blend image");
+  } finally {
+    pendingImages.delete(blendId);
+  }
+}
 
 const POPULAR_BLENDS = [
   {
@@ -222,6 +254,12 @@ Colors should be hex colors that match the blend's appearance.`;
     const result = JSON.parse(jsonMatch[0]);
     res.json(result);
 
+    if (Array.isArray(result.blends)) {
+      for (const blend of result.blends) {
+        const ingredientNames = (blend.ingredients as Array<{ name: string }>).map((i) => i.name);
+        generateBlendImage(blend.id as string, blend.name as string, ingredientNames).catch(() => {});
+      }
+    }
   } catch (err) {
     logger.error({ err }, "OpenAI call failed");
     res.status(500).json({ error: "Failed to get suggestions" });

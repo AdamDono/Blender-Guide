@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -13,6 +14,14 @@ import { useColors } from "@/hooks/useColors";
 interface BlendCardProps {
   blend: BlendRecipe;
   compact?: boolean;
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substring(0, 2), 16);
+  const g = parseInt(h.substring(2, 4), 16);
+  const b = parseInt(h.substring(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
 }
 
 export function BlendCard({ blend, compact = false }: BlendCardProps) {
@@ -49,6 +58,9 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     ? `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}`
     : null;
 
+  const gradientLight = hexToRgba(blend.color, 0.15);
+  const gradientDark = hexToRgba(blend.color, 0.55);
+
   return (
     <Pressable
       onPress={handlePress}
@@ -62,18 +74,25 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
         },
       ]}
     >
-      {/* Image or color band */}
       {imageUri ? (
         <Image
           source={{ uri: imageUri }}
           style={[styles.image, { borderRadius: colors.radius }]}
           contentFit="cover"
-          transition={300}
+          transition={400}
         />
       ) : (
-        <View style={[styles.colorBlock, { backgroundColor: blend.color + "33", borderRadius: colors.radius }]}>
-          <Feather name={icon} size={28} color={blend.color} />
-        </View>
+        <LinearGradient
+          colors={[gradientLight, gradientDark]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.placeholder, { borderRadius: colors.radius }]}
+        >
+          <Feather name={icon} size={36} color={blend.color} style={styles.placeholderIcon} />
+          <Text style={[styles.placeholderLabel, { color: blend.color }]} numberOfLines={2}>
+            {blend.name}
+          </Text>
+        </LinearGradient>
       )}
 
       <View style={styles.content}>
@@ -134,15 +153,25 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   image: {
-    width: 90,
-    height: 90,
-    borderRadius: 0,
+    width: 100,
+    height: 100,
   },
-  colorBlock: {
-    width: 90,
-    height: 90,
+  placeholder: {
+    width: 100,
+    height: 100,
     alignItems: "center",
     justifyContent: "center",
+    gap: 4,
+    paddingHorizontal: 6,
+  },
+  placeholderIcon: {
+    opacity: 0.9,
+  },
+  placeholderLabel: {
+    fontSize: 9,
+    fontWeight: "700",
+    textAlign: "center",
+    opacity: 0.8,
   },
   content: {
     flex: 1,
