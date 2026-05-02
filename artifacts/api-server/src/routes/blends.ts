@@ -3,7 +3,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { Router } from "express";
 import { ai } from "@workspace/integrations-gemini-ai";
-import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { SuggestBlendsBody } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 
@@ -13,30 +12,6 @@ fs.mkdirSync(GENERATED_DIR, { recursive: true });
 
 const router = Router();
 
-const pendingImages = new Set<string>();
-
-async function generateBlendImage(
-  blendId: string,
-  blendName: string,
-  ingredients: string[]
-): Promise<void> {
-  if (pendingImages.has(blendId)) return;
-  const outputPath = path.join(GENERATED_DIR, `${blendId}.png`);
-  if (fs.existsSync(outputPath)) return;
-
-  pendingImages.add(blendId);
-  try {
-    const topIngredients = ingredients.slice(0, 4).join(", ");
-    const prompt = `A vibrant appetizing smoothie called "${blendName}" featuring ${topIngredients}, professional food photography, beautiful presentation in a clear glass, colorful fresh ingredients visible around the glass, soft natural lighting, white background, no text, no labels`;
-    const buffer = await generateImageBuffer(prompt, "1024x1024");
-    fs.writeFileSync(outputPath, buffer);
-    logger.info({ blendId }, "Blend image generated");
-  } catch (err) {
-    logger.error({ err, blendId }, "Failed to generate blend image");
-  } finally {
-    pendingImages.delete(blendId);
-  }
-}
 
 const POPULAR_BLENDS = [
   {
@@ -197,8 +172,11 @@ Include specific blending instructions, speed, and time recommendations.`;
   const userPrompt = `Given these ingredients: ${ingredients.join(", ")}
 ${goal ? `Health goal: ${goal}` : ""}
 
-Suggest 3 creative and delicious blend combinations using some or all of these ingredients.
-You may suggest adding 1-2 common pantry staples (like almond milk, honey, ice) if they improve the blend.
+Suggest 3 distinct and delicious blend combinations. Rules:
+- Every blend MUST use the majority of the provided ingredients as its core.
+- You may add at most ONE small optional staple (e.g. ice, honey, or a liquid base) only if it meaningfully improves the blend. Do NOT invent unrelated ingredients.
+- Each blend should taste noticeably different from the others (vary the ratios or technique, not the ingredient list entirely).
+- Calories, blend time, and speed must be realistic and accurate.
 
 Respond with ONLY valid JSON in this exact format:
 {
@@ -244,18 +222,6 @@ Colors should be hex colors that match the blend's appearance.`;
     const result = JSON.parse(jsonMatch[0]);
     res.json(result);
 
-    if (Array.isArray(result.blends)) {
-      for (const blend of result.blends) {
-        const ingredientNames = (blend.ingredients as Array<{ name: string }>).map(
-          (i) => i.name
-        );
-        generateBlendImage(
-          blend.id as string,
-          blend.name as string,
-          ingredientNames
-        ).catch(() => {});
-      }
-    }
   } catch (err) {
     logger.error({ err }, "OpenAI call failed");
     res.status(500).json({ error: "Failed to get suggestions" });
