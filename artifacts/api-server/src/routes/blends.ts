@@ -27,14 +27,27 @@ async function generateBlendImage(
   try {
     const topIngredients = ingredients.slice(0, 4).join(", ");
     const prompt = `Professional food photography of a delicious smoothie called "${blendName}" made with ${topIngredients}. Beautiful glass on a clean white surface, vibrant colors, soft natural lighting, fresh ingredients artfully arranged around the glass. High quality, appetizing, editorial style.`;
-    const response = await ai.models.generateImages({
-      model: "imagen-3.0-generate-002",
-      prompt,
-      config: { numberOfImages: 1, aspectRatio: "1:1", outputMimeType: "image/png" },
-    });
-    const imageBytes = response.generatedImages?.[0]?.image?.imageBytes;
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("GEMINI_API_KEY not set");
+    const imgRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          instances: [{ prompt }],
+          parameters: { sampleCount: 1, aspectRatio: "1:1" },
+        }),
+      }
+    );
+    if (!imgRes.ok) {
+      const errText = await imgRes.text();
+      throw new Error(`Imagen API error ${imgRes.status}: ${errText}`);
+    }
+    const imgJson = await imgRes.json() as { predictions?: Array<{ bytesBase64Encoded?: string }> };
+    const imageBytes = imgJson.predictions?.[0]?.bytesBase64Encoded;
     if (!imageBytes) throw new Error("No image bytes in Imagen response");
-    const buffer = Buffer.from(imageBytes as string, "base64");
+    const buffer = Buffer.from(imageBytes, "base64");
     fs.writeFileSync(outputPath, buffer);
     logger.info({ blendId }, "Blend image generated via Gemini");
   } catch (err) {
