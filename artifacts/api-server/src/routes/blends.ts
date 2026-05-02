@@ -27,15 +27,14 @@ async function generateBlendImage(
   try {
     const topIngredients = ingredients.slice(0, 4).join(", ");
     const prompt = `Professional food photography of a delicious smoothie called "${blendName}" made with ${topIngredients}. Beautiful glass on a clean white surface, vibrant colors, soft natural lighting, fresh ingredients artfully arranged around the glass. High quality, appetizing, editorial style.`;
-    const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash-preview-image-generation",
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: { responseModalities: ["IMAGE"] },
+    const response = await ai.models.generateImages({
+      model: "imagen-3.0-generate-002",
+      prompt,
+      config: { numberOfImages: 1, aspectRatio: "1:1", outputMimeType: "image/png" },
     });
-    const parts = response.candidates?.[0]?.content?.parts ?? [];
-    const imagePart = parts.find((p: { inlineData?: { data?: string } }) => p.inlineData?.data);
-    if (!imagePart?.inlineData?.data) throw new Error("No image data in Gemini response");
-    const buffer = Buffer.from(imagePart.inlineData.data, "base64");
+    const imageBytes = response.generatedImages?.[0]?.image?.imageBytes;
+    if (!imageBytes) throw new Error("No image bytes in Imagen response");
+    const buffer = Buffer.from(imageBytes as string, "base64");
     fs.writeFileSync(outputPath, buffer);
     logger.info({ blendId }, "Blend image generated via Gemini");
   } catch (err) {

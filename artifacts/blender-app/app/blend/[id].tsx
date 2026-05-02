@@ -59,7 +59,7 @@ export default function BlendDetailScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Hero image or gradient header */}
-      <View style={[styles.heroContainer, { paddingTop: topPad }]}>
+      <View style={[styles.heroContainer, { paddingTop: topPad, backgroundColor: blend.color + "55" }]}>
         {blend.imageUrl ? (
           <Image
             source={{ uri: `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}` }}
@@ -69,7 +69,7 @@ export default function BlendDetailScreen() {
           />
         ) : null}
         <LinearGradient
-          colors={["transparent", blend.color + "EE"]}
+          colors={[blend.color + "88", blend.color + "FF"]}
           style={styles.heroGradient}
         />
         {/* Info overlay at bottom of hero */}
