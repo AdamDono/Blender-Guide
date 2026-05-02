@@ -2,7 +2,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Router } from "express";
-import { openai, generateImageBuffer } from "@workspace/integrations-openai-ai-server";
+import { ai } from "@workspace/integrations-gemini-ai";
+import { generateImageBuffer } from "@workspace/integrations-openai-ai-server";
 import { SuggestBlendsBody } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 
@@ -224,17 +225,14 @@ Categories: Smoothie, Juice, Soup, Sauce, Nut Butter
 Colors should be hex colors that match the blend's appearance.`;
 
   try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-5",
-      max_completion_tokens: 8192,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: [{ role: "user", parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+      config: { maxOutputTokens: 8192 },
     });
 
-    logger.info({ finish_reason: response.choices[0]?.finish_reason }, "OpenAI response received");
-    const content = response.choices[0]?.message?.content || "{}";
+    logger.info("Gemini response received");
+    const content = response.text ?? "{}";
 
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
