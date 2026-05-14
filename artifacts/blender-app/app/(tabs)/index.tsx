@@ -64,9 +64,12 @@ export default function BlendScreen() {
         attempts++;
         try {
           const response = await fetch(`https://${domain}/api/blends/generated-image/${blend.id}`);
-          const result = await response.json() as { ready: boolean; url?: string };
+          const result = await response.json() as { ready: boolean; url?: string; failed?: boolean };
           if (result.ready && result.url) {
             setBlendImages((prev) => ({ ...prev, [blend.id]: result.url! }));
+          } else if (result.failed) {
+            // Signal failure by setting a placeholder or special value
+            setBlendImages((prev) => ({ ...prev, [blend.id]: "FAILED" }));
           } else {
             const timer = setTimeout(poll, 2500);
             pollTimers.current.push(timer);
@@ -121,10 +124,27 @@ export default function BlendScreen() {
     addIngredient(inputText);
   };
 
-  const blendsWithImages: BlendRecipe[] = (data?.blends ?? []).map((blend) => ({
-    ...blend,
-    imageUrl: blendImages[blend.id] ?? blend.imageUrl,
-  }));
+  const blendsWithImages: BlendRecipe[] = (data?.blends ?? []).map((blend) => {
+    let imageUrl = blend.imageUrl;
+    const generatedUrl = blendImages[blend.id];
+    
+    if (generatedUrl === "FAILED") {
+      // High quality placeholders based on category
+      const category = (blend.category || "Smoothie").toLowerCase();
+      if (category.includes("juice")) imageUrl = "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?q=80&w=800&auto=format&fit=crop";
+      else if (category.includes("soup")) imageUrl = "https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=800&auto=format&fit=crop";
+      else if (category.includes("sauce")) imageUrl = "https://images.unsplash.com/photo-1472476443507-c7a5948772fc?q=80&w=800&auto=format&fit=crop";
+      else imageUrl = "https://images.unsplash.com/photo-1553530666-ba11a7da3888?q=80&w=800&auto=format&fit=crop";
+    } else if (generatedUrl) {
+      imageUrl = generatedUrl;
+    }
+    
+    return { ...blend, imageUrl };
+  });
+
+  const isStillGenerating = (data?.blends ?? []).some(
+    (b) => !blendImages[b.id] && blendImages[b.id] !== "FAILED"
+  );
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : 0;
@@ -316,7 +336,7 @@ export default function BlendScreen() {
               <Text style={[styles.resultsLabel, { color: colors.foreground }]}>
                 {blendsWithImages.length} Blends For You
               </Text>
-              {blendsWithImages.some((b) => !b.imageUrl) && (
+              {isStillGenerating && (
                 <View style={styles.imagingBadge}>
                   <ActivityIndicator size="small" color={colors.primary} />
                   <Text style={[styles.imagingText, { color: colors.mutedForeground }]}>
