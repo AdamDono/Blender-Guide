@@ -1,5 +1,4 @@
 import { Feather } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -12,6 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { BlendRecipe } from "@workspace/api-client-react";
@@ -21,219 +21,186 @@ import { useSavedBlends } from "@/context/SavedBlendsContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function BlendDetailScreen() {
-  const { data } = useLocalSearchParams<{ id: string; data: string }>();
+  const { id, data } = useLocalSearchParams<{ id: string; data: string }>();
   const colors = useColors();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { isSaved, toggleSave } = useSavedBlends();
-
-  let blend: BlendRecipe | null = null;
-  try {
-    if (data) blend = JSON.parse(data as string) as BlendRecipe;
-  } catch {}
-
-  if (!blend) {
-    return (
-      <View style={[styles.errorContainer, { backgroundColor: colors.background }]}>
-        <Feather name="alert-circle" size={40} color={colors.mutedForeground} />
-        <Text style={[styles.errorText, { color: colors.mutedForeground }]}>Blend not found</Text>
-        <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace("/(tabs)")}>
-          <Text style={[styles.backLink, { color: colors.primary }]}>Go back</Text>
-        </Pressable>
-      </View>
-    );
-  }
-
   const { getRating, setRating } = useRatings();
+
+  const blend = JSON.parse(data) as BlendRecipe;
+  
+  // Safety guards for data formats
+  const safeIngredients = Array.isArray(blend.ingredients) ? blend.ingredients : [];
+  const safeInstructions = Array.isArray(blend.instructions) 
+    ? blend.instructions 
+    : typeof blend.instructions === 'string' 
+      ? (blend.instructions as string).split('\n').filter(s => s.trim())
+      : [];
+  const safeBenefits = Array.isArray(blend.benefits) ? blend.benefits : [];
+
   const saved = isSaved(blend.id);
   const rating = getRating(blend.id);
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const handleBack = () => router.back();
+  const handleToggleSave = () => toggleSave(blend);
 
   const speedColors: Record<string, string> = {
-    High: "#EF4444",
-    "Medium-High": "#F97316",
-    Medium: "#F59E0B",
     Low: "#22C55E",
+    Medium: "#F59E0B",
+    High: "#EF4444",
+    Pulse: "#8B5CF6",
   };
 
   const speedColor = speedColors[blend.speed] ?? colors.primary;
 
+  // Foolproof URL Builder
+  const getImageUrl = () => {
+    if (!blend.imageUrl) return null;
+    if (blend.imageUrl.startsWith("http")) return blend.imageUrl;
+    const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
+    const cleanPath = blend.imageUrl.startsWith("/") ? blend.imageUrl : `/${blend.imageUrl}`;
+    return `${apiBase}${cleanPath}`;
+  };
+
+  const imageUri = getImageUrl();
+
+  const topPad = Platform.OS === "web" ? 20 : insets.top;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Hero image or gradient header */}
-      <View style={[styles.heroContainer, { paddingTop: topPad }]}>
-        {blend.imageUrl ? (
-          <Image
-            source={{ uri: `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}` }}
-            style={styles.heroImage}
-            contentFit="cover"
-            transition={300}
-          />
-        ) : null}
-        <LinearGradient
-          colors={blend.imageUrl ? ["transparent", "rgba(0,0,0,0.72)"] : ["#1A8F5A", "#0D5C3A"]}
-          style={styles.heroGradient}
-        />
-        {/* Info overlay at bottom of hero */}
-        <View style={styles.heroOverlay}>
-          <View style={[styles.categoryBadge, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
-            <Text style={styles.categoryText}>{blend.category}</Text>
-          </View>
-          <Text style={styles.blendName}>{blend.name}</Text>
-          <Text style={styles.blendDescription}>{blend.description}</Text>
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Feather name="zap" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.calories}</Text>
-              <Text style={styles.statLabel}>cal</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Feather name="clock" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.blendTime}</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Feather name="activity" size={14} color="rgba(255,255,255,0.8)" />
-              <Text style={styles.statValue}>{blend.speed}</Text>
-              <Text style={styles.statLabel}>speed</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Nav buttons — rendered last so they sit above all other hero elements */}
-        <View style={[styles.headerNav, { top: topPad + 12 }]}>
-          <Pressable
-            onPress={() => {
-              if (router.canGoBack()) {
-                router.back();
-              } else {
-                router.replace("/(tabs)");
-              }
-            }}
-            style={[styles.navBtn, { backgroundColor: "rgba(0,0,0,0.35)" }]}
-          >
-            <Feather name="arrow-left" size={20} color="#fff" />
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              toggleSave(blend!);
-            }}
-            style={[styles.navBtn, { backgroundColor: "rgba(0,0,0,0.35)" }]}
-          >
-            <Feather
-              name="bookmark"
-              size={20}
-              color={saved ? "#FFD700" : "#fff"}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+        <View style={styles.hero}>
+          {imageUri ? (
+            <Image
+              source={{ uri: imageUri }}
+              style={styles.heroImage}
+              contentFit="cover"
+              transition={300}
             />
-          </Pressable>
-        </View>
-      </View>
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad + 24 }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={[styles.section, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Ingredients</Text>
-          {blend.ingredients.map((ing, i) => (
-            <View
-              key={i}
-              style={[
-                styles.ingredientRow,
-                {
-                  borderBottomColor: colors.border,
-                  borderBottomWidth: i < blend!.ingredients.length - 1 ? 1 : 0,
-                },
-              ]}
+          ) : (
+            <LinearGradient
+              colors={[colors.primary, colors.gradientEnd]}
+              style={styles.heroPlaceholder}
             >
-              <View style={[styles.ingredientDot, { backgroundColor: colors.primary }]} />
-              <Text style={[styles.ingredientName, { color: colors.foreground }]}>{ing.name}</Text>
-              <Text style={[styles.ingredientAmount, { color: colors.mutedForeground }]}>
-                {ing.amount} {ing.unit}
+              <Feather name="droplet" size={60} color="#fff" />
+            </LinearGradient>
+          )}
+
+          <LinearGradient
+            colors={["rgba(0,0,0,0.5)", "transparent"]}
+            style={[styles.heroOverlay, { paddingTop: topPad + 10 }]}
+          >
+            <View style={styles.navBar}>
+              <Pressable onPress={handleBack} style={styles.iconBtn}>
+                <Feather name="arrow-left" size={24} color="#fff" />
+              </Pressable>
+              <Pressable onPress={handleToggleSave} style={styles.iconBtn}>
+                <Feather name="bookmark" size={24} color={saved ? colors.primary : "#fff"} />
+              </Pressable>
+            </View>
+          </LinearGradient>
+        </View>
+
+        <View style={styles.content}>
+          <Animated.View entering={FadeInDown.duration(400)}>
+            <View style={styles.header}>
+              <View style={[styles.categoryBadge, { backgroundColor: colors.primary + "15" }]}>
+                <Text style={[styles.categoryText, { color: colors.primary }]}>{blend.category}</Text>
+              </View>
+              <Text style={[styles.title, { color: colors.foreground }]}>{blend.name}</Text>
+              <Text style={[styles.description, { color: colors.mutedForeground }]}>
+                {blend.description}
               </Text>
             </View>
-          ))}
-        </View>
 
-        <View style={[styles.section, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Instructions</Text>
-          <Text style={[styles.instructions, { color: colors.foreground }]}>{blend.instructions}</Text>
+            <View style={styles.statsRow}>
+              <View style={[styles.statItem, { backgroundColor: colors.secondary }]}>
+                <Feather name="clock" size={16} color={colors.primary} />
+                <Text style={[styles.statVal, { color: colors.foreground }]}>{blend.blendTime}</Text>
+                <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Time</Text>
+              </View>
+              <View style={[styles.statItem, { backgroundColor: colors.secondary }]}>
+                <Feather name="zap" size={16} color={colors.primary} />
+                <Text style={[styles.statVal, { color: colors.foreground }]}>{blend.calories}</Text>
+                <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Calories</Text>
+              </View>
+              <View style={[styles.statItem, { backgroundColor: colors.secondary }]}>
+                <Feather name="activity" size={16} color={colors.primary} />
+                <Text style={[styles.statVal, { color: colors.foreground, color: speedColor }]}>
+                  {blend.speed}
+                </Text>
+                <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Speed</Text>
+              </View>
+            </View>
+          </Animated.View>
 
-          <View style={[styles.speedBadge, { backgroundColor: speedColor + "18", borderRadius: 10 }]}>
-            <Feather name="activity" size={14} color={speedColor} />
-            <Text style={[styles.speedText, { color: speedColor }]}>Blend at {blend.speed} speed</Text>
-          </View>
-        </View>
+          <Animated.View entering={FadeInDown.delay(200).duration(400)} style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Ingredients</Text>
+            <View style={styles.ingredientsList}>
+              {safeIngredients.map((item, idx) => {
+                // Handle both simple strings and detailed ingredient objects
+                const label = typeof item === 'string' 
+                  ? item 
+                  : `${item.amount || ''} ${item.unit || ''} ${item.name || ''}`.trim();
+                
+                return (
+                  <View key={idx} style={[styles.ingredientItem, { borderBottomColor: colors.border }]}>
+                    <View style={[styles.bullet, { backgroundColor: colors.primary }]} />
+                    <Text style={[styles.ingredientText, { color: colors.foreground }]}>{label}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </Animated.View>
 
-        <View style={[styles.section, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Health Benefits</Text>
-          <View style={styles.benefitsList}>
-            {blend.benefits.map((benefit, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.benefitItem,
-                  { backgroundColor: colors.primary + "12", borderRadius: 10 },
-                ]}
-              >
-                <Feather name="check-circle" size={15} color={colors.primary} />
-                <Text style={[styles.benefitText, { color: colors.foreground }]}>{benefit}</Text>
+          <Animated.View entering={FadeInDown.delay(300).duration(400)} style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Instructions</Text>
+            {safeInstructions.map((step, idx) => (
+              <View key={idx} style={styles.stepItem}>
+                <View style={[styles.stepNumber, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.stepNumberText}>{idx + 1}</Text>
+                </View>
+                <Text style={[styles.stepText, { color: colors.foreground }]}>{step}</Text>
               </View>
             ))}
-          </View>
-        </View>
+          </Animated.View>
 
-        {/* Rating */}
-        <View style={[styles.section, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Rate This Blend</Text>
-          <Text style={[styles.ratingSubtitle, { color: colors.mutedForeground }]}>
-            Have you tried it? Let us know how it went.
-          </Text>
-          <View style={styles.ratingRow}>
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                setRating(blend!.id, rating === "up" ? null : "up");
-              }}
-              style={[
-                styles.ratingBtn,
-                {
-                  backgroundColor: rating === "up" ? "#22C55E" : colors.secondary,
-                  borderRadius: colors.radius,
-                  flex: 1,
-                },
-              ]}
-            >
-              <Feather name="thumbs-up" size={22} color={rating === "up" ? "#fff" : colors.foreground} />
-              <Text style={[styles.ratingBtnText, { color: rating === "up" ? "#fff" : colors.foreground }]}>
-                Loved it
-              </Text>
-            </Pressable>
+          <Animated.View entering={FadeInDown.delay(400).duration(400)} style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Health Benefits</Text>
+            <View style={[styles.benefitsBox, { backgroundColor: colors.primary + "08", borderColor: colors.primary + "20" }]}>
+              {safeBenefits.map((benefit, idx) => (
+                <View key={idx} style={styles.benefitItem}>
+                  <Feather name="check-circle" size={14} color={colors.primary} />
+                  <Text style={[styles.benefitText, { color: colors.foreground }]}>{benefit}</Text>
+                </View>
+              ))}
+            </View>
+          </Animated.View>
 
-            <Pressable
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                setRating(blend!.id, rating === "down" ? null : "down");
-              }}
-              style={[
-                styles.ratingBtn,
-                {
-                  backgroundColor: rating === "down" ? "#EF4444" : colors.secondary,
-                  borderRadius: colors.radius,
-                  flex: 1,
-                },
-              ]}
-            >
-              <Feather name="thumbs-down" size={22} color={rating === "down" ? "#fff" : colors.foreground} />
-              <Text style={[styles.ratingBtnText, { color: rating === "down" ? "#fff" : colors.foreground }]}>
-                Not for me
-              </Text>
-            </Pressable>
-          </View>
+          <Animated.View entering={FadeInDown.delay(500).duration(400)} style={styles.ratingSection}>
+            <Text style={[styles.ratingTitle, { color: colors.mutedForeground }]}>WAS THIS BLEND GOOD?</Text>
+            <View style={styles.ratingButtons}>
+              <Pressable
+                onPress={() => setRating(blend.id, rating === "up" ? null : "up")}
+                style={[
+                  styles.ratingBtn,
+                  { backgroundColor: rating === "up" ? "#22C55E" : colors.secondary }
+                ]}
+              >
+                <Feather name="thumbs-up" size={20} color={rating === "up" ? "#fff" : colors.foreground} />
+              </Pressable>
+              <Pressable
+                onPress={() => setRating(blend.id, rating === "down" ? null : "down")}
+                style={[
+                  styles.ratingBtn,
+                  { backgroundColor: rating === "down" ? "#EF4444" : colors.secondary }
+                ]}
+              >
+                <Feather name="thumbs-down" size={20} color={rating === "down" ? "#fff" : colors.foreground} />
+              </Pressable>
+            </View>
+          </Animated.View>
         </View>
       </ScrollView>
     </View>
@@ -242,214 +209,56 @@ export default function BlendDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  heroContainer: {
-    height: 300,
-    position: "relative",
-    overflow: "hidden",
-    backgroundColor: "#1A8F5A",
-  },
-  heroImage: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  heroGradient: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  heroOverlay: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    gap: 8,
-  },
-  headerNav: {
-    position: "absolute",
-    left: 20,
-    right: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  navBtn: {
+  hero: { height: 320, width: "100%" },
+  heroImage: { flex: 1 },
+  heroPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
+  heroOverlay: { position: "absolute", top: 0, left: 0, right: 0, height: 120 },
+  navBar: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 16 },
+  iconBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.3)",
     alignItems: "center",
     justifyContent: "center",
   },
+  content: {
+    marginTop: -30,
+    backgroundColor: "transparent",
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingHorizontal: 20,
+    paddingTop: 30,
+  },
+  header: { gap: 8, marginBottom: 24 },
   categoryBadge: {
     alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  categoryText: {
-    color: "#fff",
-    fontSize: 12,
-    fontWeight: "600",
-    fontFamily: "Inter_600SemiBold",
-  },
-  blendName: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: "#fff",
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
-  },
-  blendDescription: {
-    fontSize: 14,
-    color: "rgba(255,255,255,0.85)",
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
-  },
-  statsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 8,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: 12,
-    padding: 12,
-    gap: 12,
-  },
-  statItem: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  statValue: {
-    color: "#fff",
-    fontSize: 13,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
-  },
-  statLabel: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-  },
-  statDivider: {
-    width: 1,
-    height: 20,
-    backgroundColor: "rgba(255,255,255,0.3)",
-  },
-  scroll: { flex: 1 },
-  scrollContent: {
-    padding: 16,
-    gap: 12,
-  },
-  section: {
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
-    marginBottom: 14,
-  },
-  ingredientRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    gap: 10,
-  },
-  ingredientDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  ingredientName: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: "Inter_500Medium",
-    fontWeight: "500",
-  },
-  ingredientAmount: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-  },
-  instructions: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontFamily: "Inter_400Regular",
-    marginBottom: 14,
-  },
-  speedBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    alignSelf: "flex-start",
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  speedText: {
-    fontSize: 13,
-    fontWeight: "600",
-    fontFamily: "Inter_600SemiBold",
-  },
-  benefitsList: {
-    gap: 8,
-  },
-  benefitItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 10,
-  },
-  benefitText: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
-    fontWeight: "500",
-    flex: 1,
-  },
-  ratingSubtitle: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    marginBottom: 14,
-    marginTop: -6,
-  },
-  ratingRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  ratingBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-  },
-  ratingBtnText: {
-    fontSize: 14,
-    fontWeight: "600",
-    fontFamily: "Inter_600SemiBold",
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  errorText: {
-    fontSize: 16,
-    fontFamily: "Inter_400Regular",
-  },
-  backLink: {
-    fontSize: 15,
-    fontWeight: "600",
-    fontFamily: "Inter_600SemiBold",
-  },
+  categoryText: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
+  title: { fontSize: 28, fontWeight: "800", fontFamily: "Inter_700Bold" },
+  description: { fontSize: 15, lineHeight: 22, fontFamily: "Inter_400Regular" },
+  statsRow: { flexDirection: "row", gap: 12, marginBottom: 32 },
+  statItem: { flex: 1, padding: 16, borderRadius: 20, alignItems: "center", gap: 4 },
+  statVal: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  statLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  section: { marginBottom: 32 },
+  sectionTitle: { fontSize: 20, fontWeight: "700", fontFamily: "Inter_700Bold", marginBottom: 16 },
+  ingredientsList: { gap: 12 },
+  ingredientItem: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12, borderBottomWidth: 1 },
+  bullet: { width: 6, height: 6, borderRadius: 3 },
+  ingredientText: { fontSize: 15, fontFamily: "Inter_400Regular" },
+  stepItem: { flexDirection: "row", gap: 16, marginBottom: 20 },
+  stepNumber: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  stepNumberText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  stepText: { flex: 1, fontSize: 15, lineHeight: 22, fontFamily: "Inter_400Regular" },
+  benefitsBox: { padding: 20, borderRadius: 24, borderWidth: 1, gap: 12 },
+  benefitItem: { flexDirection: "row", alignItems: "center", gap: 10 },
+  benefitText: { fontSize: 14, fontWeight: "500", fontFamily: "Inter_600SemiBold" },
+  ratingSection: { alignItems: "center", paddingVertical: 20, gap: 16 },
+  ratingTitle: { fontSize: 12, fontWeight: "700", letterSpacing: 1 },
+  ratingButtons: { flexDirection: "row", gap: 16 },
+  ratingBtn: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
 });

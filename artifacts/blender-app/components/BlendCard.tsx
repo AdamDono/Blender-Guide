@@ -49,12 +49,20 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     | "layers"
     | "circle";
 
-  const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
-  const imageUri = blend.imageUrl
-    ? blend.imageUrl.startsWith("http")
-      ? blend.imageUrl
-      : `${apiBase}${blend.imageUrl}`
-    : null;
+  // Foolproof URL Builder
+  const getImageUrl = () => {
+    if (!blend.imageUrl) return null;
+    // If it's already a full URL (Unsplash/Pollinations), just use it
+    if (blend.imageUrl.startsWith("http")) return blend.imageUrl;
+    
+    // Otherwise, use the local API base
+    const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
+    // Ensure no double slashes
+    const cleanPath = blend.imageUrl.startsWith("/") ? blend.imageUrl : `/${blend.imageUrl}`;
+    return `${apiBase}${cleanPath}`;
+  };
+
+  const imageUri = getImageUrl();
 
   return (
     <Pressable
