@@ -49,8 +49,11 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     | "layers"
     | "circle";
 
+  const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
   const imageUri = blend.imageUrl
-    ? `https://${process.env.EXPO_PUBLIC_DOMAIN}${blend.imageUrl}`
+    ? blend.imageUrl.startsWith("http")
+      ? blend.imageUrl
+      : `${apiBase}${blend.imageUrl}`
     : null;
 
   return (

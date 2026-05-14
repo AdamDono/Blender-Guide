@@ -53,9 +53,8 @@ export default function BlendScreen() {
     pollTimers.current = [];
     setBlendImages({});
     addSession(data.blends, ingredients);
-    const domain = process.env.EXPO_PUBLIC_DOMAIN;
-    if (!domain) return;
-
+    const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
+    
     data.blends.forEach((blend) => {
       let attempts = 0;
       const MAX_ATTEMPTS = 24;
@@ -63,7 +62,7 @@ export default function BlendScreen() {
         if (attempts >= MAX_ATTEMPTS) return;
         attempts++;
         try {
-          const response = await fetch(`https://${domain}/api/blends/generated-image/${blend.id}`);
+          const response = await fetch(`${apiBase}/api/blends/generated-image/${blend.id}`);
           const result = await response.json() as { ready: boolean; url?: string; failed?: boolean };
           if (result.ready && result.url) {
             setBlendImages((prev) => ({ ...prev, [blend.id]: result.url! }));

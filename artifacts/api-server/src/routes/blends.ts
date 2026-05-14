@@ -29,45 +29,24 @@ async function generateBlendImage(
 
   try {
     const topIngredients = ingredients.slice(0, 4).join(", ");
-    const prompt = `Professional food photography of a delicious smoothie called "${blendName}" made with ${topIngredients}. Beautiful glass on a clean white surface, vibrant colors, soft natural lighting, fresh ingredients artfully arranged around the glass. High quality, appetizing, editorial style.`;
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY not set");
+    const prompt = encodeURIComponent(`Professional food photography of a delicious smoothie called "${blendName}" made with ${topIngredients}. Beautiful glass, vibrant colors, soft natural lighting, high quality, appetizing, editorial style.`);
     
-    // We try to use Imagen, but handle failures (e.g. paid tier only)
-    const imgRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          instances: [{ prompt }],
-          parameters: { sampleCount: 1, aspectRatio: "1:1" },
-        }),
-      }
-    );
+    // Pollinations.ai is free and doesn't require an API key
+    const imageUrl = `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 1000000)}`;
+    
+    const imgRes = await fetch(imageUrl);
     
     if (!imgRes.ok) {
-      const errText = await imgRes.text();
-      // Detect paid-plan only error
-      if (errText.includes("paid plans") || imgRes.status === 403 || imgRes.status === 400) {
-        throw new Error("IMAGE_GENERATION_NOT_AVAILABLE");
-      }
-      throw new Error(`Imagen API error ${imgRes.status}: ${errText}`);
+      throw new Error(`Pollinations API error ${imgRes.status}`);
     }
     
-    const imgJson = await imgRes.json() as { predictions?: Array<{ bytesBase64Encoded?: string }> };
-    const imageBytes = imgJson.predictions?.[0]?.bytesBase64Encoded;
-    if (!imageBytes) throw new Error("No image bytes in Imagen response");
+    const arrayBuffer = await imgRes.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
     
-    const buffer = Buffer.from(imageBytes, "base64");
     fs.writeFileSync(outputPath, buffer);
-    logger.info({ blendId }, "Blend image generated via Gemini");
+    logger.info({ blendId }, "Blend image generated via Pollinations.ai");
   } catch (err: any) {
-    if (err.message === "IMAGE_GENERATION_NOT_AVAILABLE") {
-      logger.warn({ blendId }, "Image generation skipped: Paid plan required");
-    } else {
-      logger.error({ err, blendId }, "Failed to generate blend image");
-    }
+    logger.error({ err, blendId }, "Failed to generate blend image via Pollinations");
     failedImages.add(blendId);
   } finally {
     pendingImages.delete(blendId);
