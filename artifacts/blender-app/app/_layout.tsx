@@ -20,7 +20,9 @@ import { PreferencesProvider } from "@/context/PreferencesContext";
 import { RatingsProvider } from "@/context/RatingsContext";
 import { SavedBlendsProvider } from "@/context/SavedBlendsContext";
 
-setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
+const apiDomain = process.env.EXPO_PUBLIC_DOMAIN || 'localhost:5000';
+const apiProtocol = apiDomain.startsWith('localhost') ? 'http' : 'https';
+setBaseUrl(process.env.EXPO_PUBLIC_API_URL || `${apiProtocol}://${apiDomain}`);
 
 SplashScreen.preventAutoHideAsync();
 
