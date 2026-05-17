@@ -44,13 +44,16 @@ export const SuggestBlendsResponse = zod.object({
       ingredients: zod.array(
         zod.object({
           name: zod.string(),
-          amount: zod.string(),
+          amount: zod.union([zod.string(), zod.number()]),
           unit: zod.string(),
         }),
       ),
       instructions: zod.string(),
       benefits: zod.array(zod.string()),
       calories: zod.number(),
+      protein: zod.number().optional(),
+      carbs: zod.number().optional(),
+      fat: zod.number().optional(),
       blendTime: zod
         .string()
         .describe('Recommended blend time (e.g. \"60 seconds\")'),
@@ -67,6 +70,7 @@ export const SuggestBlendsResponse = zod.object({
         .string()
         .optional()
         .describe("Optional image URL for the blend"),
+      recommendations: zod.array(zod.string()).optional(),
     }),
   ),
 });
@@ -84,13 +88,16 @@ export const GetPopularBlendsResponse = zod.object({
       ingredients: zod.array(
         zod.object({
           name: zod.string(),
-          amount: zod.string(),
+          amount: zod.union([zod.string(), zod.number()]),
           unit: zod.string(),
         }),
       ),
       instructions: zod.string(),
       benefits: zod.array(zod.string()),
       calories: zod.number(),
+      protein: zod.number().optional(),
+      carbs: zod.number().optional(),
+      fat: zod.number().optional(),
       blendTime: zod
         .string()
         .describe('Recommended blend time (e.g. \"60 seconds\")'),
@@ -107,6 +114,7 @@ export const GetPopularBlendsResponse = zod.object({
         .string()
         .optional()
         .describe("Optional image URL for the blend"),
+      recommendations: zod.array(zod.string()).optional(),
     }),
   ),
 });

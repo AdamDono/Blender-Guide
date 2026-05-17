@@ -15,6 +15,9 @@ export interface BlendRecipe {
   instructions: string;
   benefits: string[];
   calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
   /** Recommended blend time (e.g. "60 seconds") */
   blendTime: string;
   /** Recommended blender speed (e.g. "High", "Medium", "Low") */
@@ -25,4 +28,6 @@ export interface BlendRecipe {
   color: string;
   /** Optional image URL for the blend */
   imageUrl?: string;
+  /** Optional pro add-ons or recommendations */
+  recommendations?: string[];
 }

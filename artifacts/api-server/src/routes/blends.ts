@@ -56,19 +56,22 @@ async function generateBlendImage(
 const POPULAR_BLENDS = [
   {
     id: "green-power",
-    name: "Green Power Surge",
-    description: "A vibrant green blend packed with leafy greens and tropical fruit for sustained energy.",
+    name: "Green Power",
+    description: "Packed with vitamins and iron, this green machine keeps you energized.",
     ingredients: [
       { name: "Spinach", amount: "2", unit: "cups" },
       { name: "Banana", amount: "1", unit: "piece" },
-      { name: "Mango", amount: "1/2", unit: "cup" },
-      { name: "Coconut Water", amount: "1", unit: "cup" },
+      { name: "Green Apple", amount: "1", unit: "piece" },
       { name: "Chia Seeds", amount: "1", unit: "tbsp" },
+      { name: "Almond Milk", amount: "1", unit: "cup" },
     ],
-    instructions: "Add coconut water first, then spinach, followed by frozen mango and banana. Blend on high for 60 seconds until completely smooth.",
-    benefits: ["Boosts energy", "Rich in iron", "Hydrating", "Packed with antioxidants"],
-    calories: 220,
-    blendTime: "60 seconds",
+    instructions: ["Add greens first", "Add fruit and seeds", "Pour liquid and blend on high for 45s"],
+    benefits: ["High in Iron", "Fiber rich", "Natural energy"],
+    calories: 210,
+    protein: 6,
+    carbs: 42,
+    fat: 4,
+    blendTime: "45 seconds",
     speed: "High",
     category: "Smoothie",
     color: "#4CAF50",
@@ -76,103 +79,46 @@ const POPULAR_BLENDS = [
   },
   {
     id: "berry-blast",
-    name: "Triple Berry Blast",
-    description: "Antioxidant-rich berry blend with a creamy Greek yogurt base.",
+    name: "Berry Blast",
+    description: "Antioxidant-rich mixed berries for a sweet and healthy treat.",
     ingredients: [
-      { name: "Mixed Berries", amount: "1", unit: "cup" },
+      { name: "Blueberries", amount: "1/2", unit: "cup" },
+      { name: "Strawberries", amount: "1/2", unit: "cup" },
       { name: "Greek Yogurt", amount: "1/2", unit: "cup" },
-      { name: "Almond Milk", amount: "3/4", unit: "cup" },
-      { name: "Honey", amount: "1", unit: "tbsp" },
-      { name: "Flaxseed", amount: "1", unit: "tbsp" },
+      { name: "Honey", amount: "1", unit: "tsp" },
     ],
-    instructions: "Combine almond milk and yogurt first, add frozen berries, honey and flaxseed. Blend on high for 45 seconds.",
-    benefits: ["High in antioxidants", "Probiotic-rich", "Heart healthy", "Anti-inflammatory"],
+    instructions: ["Add berries", "Add yogurt and sweetener", "Blend on medium-high until smooth"],
+    benefits: ["Antioxidants", "Probiotics", "Immunity boost"],
     calories: 185,
-    blendTime: "45 seconds",
-    speed: "High",
+    protein: 12,
+    carbs: 32,
+    fat: 2,
+    blendTime: "60 seconds",
+    speed: "Medium-High",
     category: "Smoothie",
-    color: "#9C27B0",
+    color: "#E91E63",
     imageUrl: "/api/public/blends/berry-blast.png",
   },
   {
     id: "tropical-paradise",
     name: "Tropical Paradise",
-    description: "Escape to the tropics with this sweet mango-pineapple combo.",
+    description: "Taste the summer with pineapple and coconut.",
     ingredients: [
-      { name: "Mango", amount: "1", unit: "cup" },
-      { name: "Pineapple", amount: "1/2", unit: "cup" },
-      { name: "Banana", amount: "1", unit: "piece" },
-      { name: "Coconut Milk", amount: "1/2", unit: "cup" },
-      { name: "Lime Juice", amount: "1", unit: "tbsp" },
+      { name: "Pineapple", amount: "1", unit: "cup" },
+      { name: "Mango", amount: "1/2", unit: "cup" },
+      { name: "Coconut Milk", amount: "1", unit: "cup" },
     ],
-    instructions: "Add coconut milk to blender, add all frozen fruits and lime juice. Blend on high for 50 seconds until silky smooth.",
-    benefits: ["Immune boosting", "Digestive health", "Vitamin C rich", "Natural energy"],
-    calories: 270,
-    blendTime: "50 seconds",
+    instructions: ["Combine all ingredients", "Blend on high until creamy", "Garnish with coconut flakes"],
+    benefits: ["Hydration", "Vitamin C", "Digestive health"],
+    calories: 240,
+    protein: 3,
+    carbs: 38,
+    fat: 10,
+    blendTime: "45 seconds",
     speed: "High",
     category: "Smoothie",
-    color: "#FF9800",
+    color: "#FFEB3B",
     imageUrl: "/api/public/blends/tropical-paradise.png",
-  },
-  {
-    id: "protein-punch",
-    name: "Protein Powerhouse",
-    description: "Post-workout blend with high protein content to help muscle recovery.",
-    ingredients: [
-      { name: "Banana", amount: "1", unit: "piece" },
-      { name: "Peanut Butter", amount: "2", unit: "tbsp" },
-      { name: "Chocolate Protein Powder", amount: "1", unit: "scoop" },
-      { name: "Almond Milk", amount: "1", unit: "cup" },
-      { name: "Oats", amount: "1/4", unit: "cup" },
-    ],
-    instructions: "Add almond milk, oats, and protein powder first. Add banana and peanut butter. Blend on medium-high for 60 seconds.",
-    benefits: ["Muscle recovery", "High protein", "Sustained energy", "Rich in healthy fats"],
-    calories: 380,
-    blendTime: "60 seconds",
-    speed: "Medium-High",
-    category: "Smoothie",
-    color: "#795548",
-    imageUrl: "/api/public/blends/protein-punch.png",
-  },
-  {
-    id: "golden-glow",
-    name: "Golden Glow",
-    description: "Anti-inflammatory turmeric and ginger blend for inner radiance.",
-    ingredients: [
-      { name: "Turmeric", amount: "1", unit: "tsp" },
-      { name: "Ginger", amount: "1/2", unit: "inch" },
-      { name: "Carrot", amount: "2", unit: "pieces" },
-      { name: "Orange", amount: "2", unit: "pieces" },
-      { name: "Black Pepper", amount: "1", unit: "pinch" },
-    ],
-    instructions: "Juice oranges, add carrots, turmeric, ginger and black pepper. Blend on high for 90 seconds. Strain if desired.",
-    benefits: ["Anti-inflammatory", "Skin health", "Immune support", "Detoxifying"],
-    calories: 140,
-    blendTime: "90 seconds",
-    speed: "High",
-    category: "Juice",
-    color: "#FFB300",
-    imageUrl: "/api/public/blends/golden-glow.png",
-  },
-  {
-    id: "detox-cleanse",
-    name: "Detox Cleanse",
-    description: "Refreshing cucumber-mint blend that cleanses and hydrates.",
-    ingredients: [
-      { name: "Cucumber", amount: "1", unit: "piece" },
-      { name: "Fresh Mint", amount: "10", unit: "leaves" },
-      { name: "Lemon", amount: "1", unit: "piece" },
-      { name: "Apple", amount: "1", unit: "piece" },
-      { name: "Celery", amount: "2", unit: "stalks" },
-    ],
-    instructions: "Add all ingredients with 1/2 cup water. Blend on high for 60 seconds. Strain through fine mesh for clearest result.",
-    benefits: ["Detoxifying", "Hydrating", "Digestive health", "Low calorie"],
-    calories: 95,
-    blendTime: "60 seconds",
-    speed: "High",
-    category: "Juice",
-    color: "#81C784",
-    imageUrl: "/api/public/blends/detox-cleanse.png",
   },
 ];
 
@@ -205,80 +151,103 @@ router.post("/blends/suggest", async (req, res) => {
 
   const { ingredients, goal, dietaryFilters } = parsed.data;
 
-  const systemPrompt = `You are BlendSmart, an expert nutritionist and blending specialist. 
-When given a list of ingredients, you suggest the BEST possible blender combinations.
-Always respond with valid JSON matching the exact schema provided.
-Be creative but practical — suggest combinations that taste good AND are nutritious.
-Include specific blending instructions, speed, and time recommendations.`;
+  const prompt = `You are an expert nutritionist and smoothie chef. 
+Create 3 unique, delicious, and healthy ${goal || "smoothie"} recipes based on these ingredients: ${ingredients.join(", ")}.
+${dietaryFilters ? `Strictly follow these dietary restrictions: ${dietaryFilters.join(", ")}.` : ""}
 
-  const dietaryLine = dietaryFilters && dietaryFilters.length > 0
-    ? `Dietary requirements (MUST follow strictly): ${dietaryFilters.join(", ")}`
-    : "";
+For each recipe, generate a unique kebab-case ID (e.g., "mango-blast-123").
 
-  const userPrompt = `Given these ingredients: ${ingredients.join(", ")}
-${goal ? `Health goal: ${goal}` : ""}
-${dietaryLine}
+Each recipe MUST include:
+- id: A unique kebab-case string
+- name: A catchy, premium name
+- description: A short, appetizing description
+- ingredients: A list of objects with { name, amount, unit }
+- instructions: A list of step-by-step strings
+- calories: Total calories (number, e.g., 350)
+- protein: Protein in grams (number, e.g., 12) - MUST BE A REALISTIC ESTIMATE, NOT 0
+- carbs: Carbohydrates in grams (number, e.g., 45) - MUST BE A REALISTIC ESTIMATE, NOT 0
+- fat: Fat in grams (number, e.g., 8) - MUST BE A REALISTIC ESTIMATE, NOT 0
+- blendTime: string (e.g., "45 seconds")
+- speed: string (e.g., "High")
+- benefits: A list of 3 strings
+- category: One of [Smoothie, Juice, Soup, Sauce, Nut Butter]
+- color: A hex code representing the blend's color
+- recommendations: A list of 1-2 strings suggesting optional items to "level up" the blend (e.g. "Add a pinch of cinnamon", "Mix in protein powder")
 
-Suggest 3 distinct and delicious blend combinations. Rules:
-- Every blend MUST use the majority of the provided ingredients as its core.
-- You may add at most ONE small optional staple (e.g. ice, honey, or a liquid base) only if it meaningfully improves the blend. Do NOT invent unrelated ingredients.
-- Each blend should taste noticeably different from the others (vary the ratios or technique, not the ingredient list entirely).
-- Calories, blend time, and speed must be realistic and accurate.
-${dietaryLine ? `- ALL suggestions MUST comply with: ${dietaryFilters!.join(", ")}. Reject any ingredient that violates these restrictions.` : ""}
+Return ONLY a JSON object with a "blends" array. No other text. 
+IMPORTANT: Do not return 0 for macros. Calculate realistic estimates based on the ingredients provided.`;
 
-Respond with ONLY valid JSON in this exact format:
-{
-  "blends": [
-    {
-      "id": "unique-kebab-id",
-      "name": "Creative Name",
-      "description": "Brief, appetizing description (1-2 sentences)",
-      "ingredients": [
-        { "name": "Ingredient", "amount": "1", "unit": "cup" }
-      ],
-      "instructions": "Step-by-step blending instructions",
-      "benefits": ["benefit 1", "benefit 2", "benefit 3"],
-      "calories": 200,
-      "blendTime": "60 seconds",
-      "speed": "High",
-      "category": "Smoothie",
-      "color": "#4CAF50"
-    }
-  ]
-}
+  // Retry with exponential backoff to handle transient 429 rate limits
+  const MAX_RETRIES = 3;
+  let lastErr: unknown;
 
-Categories: Smoothie, Juice, Soup, Sauce, Nut Butter
-Colors should be hex colors that match the blend's appearance.`;
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        contents: prompt,
+        model: "gemini-2.5-flash",
+      });
 
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
-      contents: [{ role: "user", parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-      config: { maxOutputTokens: 8192 },
-    });
+      const content = response.text ?? "{}";
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
 
-    logger.info("Gemini response received");
-    const content = response.text ?? "{}";
+      if (jsonMatch) {
+        const result = JSON.parse(jsonMatch[0]);
+        console.log("--- AI RESPONSE DEBUG ---");
+        console.log(JSON.stringify(result.blends?.[0], null, 2));
 
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      logger.error({ content }, "No JSON found in OpenAI response");
-      res.status(500).json({ error: "Failed to parse AI response" });
+        if (Array.isArray(result.blends)) {
+          for (const blend of result.blends) {
+            try {
+              await db.insert(blends).values({
+                id: blend.id,
+                name: blend.name,
+                description: blend.description,
+                ingredients: blend.ingredients,
+                instructions: blend.instructions,
+                benefits: blend.benefits,
+                calories: blend.calories,
+                blendTime: blend.blendTime,
+                speed: blend.speed,
+                category: blend.category,
+                color: blend.color,
+                imageUrl: blend.imageUrl || null,
+              }).onConflictDoNothing();
+            } catch (e) {
+              console.error("Failed to cache blend:", e);
+            }
+
+            const ingredientNames = (blend.ingredients as Array<{ name: string }>).map((i) => i.name);
+            generateBlendImage(blend.id as string, blend.name as string, ingredientNames).catch(() => {});
+          }
+        }
+
+        res.json(result);
+        return;
+      } else {
+        res.status(500).json({ error: "Failed to parse AI response" });
+        return;
+      }
+    } catch (err: any) {
+      lastErr = err;
+      const isRateLimit = err?.status === 429 || err?.message?.includes("429");
+
+      if (isRateLimit && attempt < MAX_RETRIES) {
+        const delay = 2000 * Math.pow(2, attempt - 1); // 2s, 4s, 8s
+        logger.warn({ attempt, delay }, `Gemini rate limited (429), retrying in ${delay}ms...`);
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+
+      logger.error({ err }, "AI call failed");
+
+      if (isRateLimit) {
+        res.status(429).json({ error: "AI service is busy, please try again in a moment." });
+      } else {
+        res.status(500).json({ error: "Failed to get suggestions" });
+      }
       return;
     }
-
-    const result = JSON.parse(jsonMatch[0]);
-    res.json(result);
-
-    if (Array.isArray(result.blends)) {
-      for (const blend of result.blends) {
-        const ingredientNames = (blend.ingredients as Array<{ name: string }>).map((i) => i.name);
-        generateBlendImage(blend.id as string, blend.name as string, ingredientNames).catch(() => {});
-      }
-    }
-  } catch (err) {
-    logger.error({ err }, "OpenAI call failed");
-    res.status(500).json({ error: "Failed to get suggestions" });
   }
 });
 

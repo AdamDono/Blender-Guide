@@ -25,6 +25,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   "Nut Butter": "circle",
 };
 
+const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
+
 export function BlendCard({ blend, compact = false }: BlendCardProps) {
   const colors = useColors();
   const router = useRouter();
@@ -49,20 +51,22 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
     | "layers"
     | "circle";
 
-  // Foolproof URL Builder
-  const getImageUrl = () => {
-    if (!blend.imageUrl) return null;
-    // If it's already a full URL (Unsplash/Pollinations), just use it
-    if (blend.imageUrl.startsWith("http")) return blend.imageUrl;
-    
-    // Otherwise, use the local API base
-    const apiBase = process.env.EXPO_PUBLIC_API_URL || "http://localhost:5000";
-    // Ensure no double slashes
+  const getResolvedImageUrl = () => {
+    if (!blend.imageUrl) {
+      // SMART FALLBACK: If there's no imageUrl saved, check the generated folder on the server
+      return `${API_URL}/blends/generated/${blend.id}.png`;
+    }
+
+    if (blend.imageUrl.startsWith("http")) {
+      return blend.imageUrl;
+    }
+
+    // Handle relative paths from the backend
     const cleanPath = blend.imageUrl.startsWith("/") ? blend.imageUrl : `/${blend.imageUrl}`;
-    return `${apiBase}${cleanPath}`;
+    return `${API_URL}${cleanPath}`;
   };
 
-  const imageUri = getImageUrl();
+  const imageUri = getResolvedImageUrl();
 
   return (
     <Pressable
@@ -143,7 +147,7 @@ export function BlendCard({ blend, compact = false }: BlendCardProps) {
           <View style={styles.stat}>
             <Feather name="layers" size={12} color={colors.mutedForeground} />
             <Text style={[styles.statText, { color: colors.mutedForeground }]}>
-              {blend.ingredients.length} ingredients
+              {blend.ingredients.length} items
             </Text>
           </View>
         </View>
@@ -234,5 +238,15 @@ const styles = StyleSheet.create({
   statText: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
+  },
+  macrosPreview: {
+    flexDirection: "row",
+    gap: 6,
+    marginLeft: 'auto',
+  },
+  macroMini: {
+    fontSize: 10,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
 });
